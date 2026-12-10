@@ -43,7 +43,7 @@ html[data-theme="dark"]{
   --line:#2b303a;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
 html{scroll-behavior:smooth}
 body{
   background:var(--ink);
@@ -94,8 +94,9 @@ html[data-theme="dark"] .nav{background:rgba(17,19,23,.86)}
 /* ---------- hero ---------- */
 .hero{position:relative;padding:134px 0 88px;display:flex;align-items:center;background:radial-gradient(880px 520px at 88% 36%,rgba(124,58,237,.08),transparent 70%),radial-gradient(640px 440px at 14% 72%,rgba(46,139,87,.07),transparent 70%)}
 .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:48px;align-items:center}
+.hero-grid>*{min-width:0;max-width:100%}
 @media (max-width:920px){.hero-grid{grid-template-columns:1fr;gap:38px}}
-.hero-copy{display:flex;flex-direction:column;gap:20px}
+.hero-copy{display:flex;flex-direction:column;gap:20px;min-width:0}
 h1{font-size:clamp(2.9rem,6.6vw,4.8rem);font-weight:800;letter-spacing:-.035em}
 h1 .grad{background:linear-gradient(100deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{font-size:1.18rem;color:var(--muted);max-width:34rem}
@@ -106,6 +107,7 @@ h1 .grad{background:linear-gradient(100deg,var(--teal),var(--green));-webkit-bac
 /* ---------- interactive calm-feed preview card ---------- */
 .demo-shell{--ink:#0f1419;--surface:#161d26;--purple:#9b8cff;--purple-2:#c4b5fd;--teal:#2dd4bf;--text:#e7e9ea;--muted:#8b98a5;--line:rgba(255,255,255,.11);--demo-bar:#1a222d;--demo-url:#0f151d;--demo-feed:#0f1419;--demo-card:#161d26;--demo-pill:#1f2937;--demo-trend-sep:rgba(255,255,255,.08);--demo-hidden-bg:rgba(255,255,255,.04);--demo-hidden-border:rgba(255,255,255,.1);--demo-eye-bg:rgba(15,20,25,.58);--demo-eye-hover:rgba(15,20,25,.82);--demo-eye-border:rgba(45,212,191,.5);--demo-ad-bg:linear-gradient(135deg,#2a1810,#23140e);--demo-ad-border:rgba(249,115,22,.35);--demo-ad-title:#fed7aa;--demo-ad-sub:#fdba74;--demo-side-ad-bg:linear-gradient(135deg,#0f2236,#0c1c2e);--demo-side-ad-border:rgba(56,189,248,.3);--demo-badge-search-bg:rgba(45,212,191,.14);--demo-badge-search-bd:rgba(45,212,191,.28);--demo-badge-trend-bg:rgba(155,140,255,.16);--demo-badge-trend-bd:rgba(155,140,255,.3);--demo-badge-ad-bg:rgba(56,189,248,.14);--demo-badge-ad-bd:rgba(56,189,248,.3);--demo-badge-ad-fg:#7dd3fc;--demo-tag-bg:rgba(155,140,255,.16);--demo-nav-active:rgba(255,255,255,.11);position:relative;border-radius:24px;background:var(--demo-bar);border:1px solid rgba(27,27,24,.14);box-shadow:0 26px 54px -26px rgba(27,27,24,.36);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;transition:border-color .3s ease,box-shadow .3s ease}
 html[data-theme="dark"] .demo-shell{--ink:#fbf8f1;--surface:#ffffff;--purple:#6c5ce7;--purple-2:#4b3fa8;--teal:#0a6b70;--text:#1b1b18;--muted:#55534b;--line:#ddd6c6;--demo-bar:#212c3c;--demo-url:#161c26;--demo-feed:#fcfbf8;--demo-card:#ffffff;--demo-pill:#f4f1e8;--demo-trend-sep:#f0ece1;--demo-hidden-bg:rgba(15,23,42,.04);--demo-hidden-border:rgba(27,27,24,.1);--demo-eye-bg:rgba(255,255,255,.42);--demo-eye-hover:rgba(255,255,255,.68);--demo-eye-border:rgba(10,107,112,.48);--demo-ad-bg:linear-gradient(135deg,#fff6ef,#ffece0);--demo-ad-border:#f2cfbc;--demo-ad-title:#4a200b;--demo-ad-sub:#8c4a27;--demo-side-ad-bg:linear-gradient(135deg,#eff6ff,#e0f2fe);--demo-side-ad-border:#bae6fd;--demo-badge-search-bg:#ecf7f5;--demo-badge-search-bd:#cce7e2;--demo-badge-trend-bg:#f3efff;--demo-badge-trend-bd:#dfd7fb;--demo-badge-ad-bg:#ffffff;--demo-badge-ad-bd:#bae6fd;--demo-badge-ad-fg:#0369a1;--demo-tag-bg:rgba(124,58,237,.12);--demo-nav-active:rgba(27,27,24,.08);border-color:rgba(255,255,255,.06);box-shadow:0 28px 64px -18px rgba(0,0,0,.78),0 0 0 1px rgba(255,255,255,.05)}
+.demo-shell{width:100%;max-width:100%;min-width:0}
 .demo-shell.is-calm{border-color:rgba(108,92,231,.38);box-shadow:0 28px 56px -26px rgba(108,92,231,.34)}
 html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);box-shadow:0 28px 64px -18px rgba(0,0,0,.78),0 0 0 1px rgba(155,140,255,.16)}
 .demo-bar{display:flex;align-items:center;gap:9px;padding:8px 12px;background:var(--demo-bar);border-bottom:1px solid rgba(0,0,0,.16);color:rgba(255,255,255,.55)}
@@ -116,7 +118,8 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-url-text{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .demo-url-star{opacity:.48;flex:none;display:inline-flex}
 .demo-tray{display:flex;align-items:center;gap:6px;flex:none}
-.demo-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:transparent;cursor:pointer;transition:transform .18s ease,background .2s ease}
+.demo-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:9px;border:0;background:transparent;cursor:pointer;animation:demoExtGlow 2.8s ease-in-out infinite;transition:transform .18s ease,background .2s ease}
+@keyframes demoExtGlow{0%,100%{box-shadow:0 0 6px 1px rgba(155,140,255,.26)}50%{box-shadow:0 0 13px 3px rgba(155,140,255,.54)}}
 .demo-toggle:hover{background:rgba(255,255,255,.12);transform:scale(1.06)}
 .demo-tray-sep{width:1px;height:14px;background:rgba(255,255,255,.16);margin:0 1px}
 .demo-tray-muted{opacity:.38;display:inline-flex;align-items:center;gap:6px}
@@ -133,9 +136,8 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-mini-sw::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#fff}
 .demo-cursor-action{position:absolute;right:14px;top:-4px;background:rgba(27,27,24,.9);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
 .demo-cursor.is-right-clicking .demo-cursor-action{opacity:1;transform:scale(1)}
-.demo-feed{padding:12px;display:grid;grid-template-columns:32px 1fr 142px;gap:10px;background:var(--demo-feed);height:362px;overflow-y:auto;scrollbar-width:none;align-items:start;transition:background .3s ease}
+.demo-feed{padding:12px;display:grid;grid-template-columns:32px minmax(0,1fr) 142px;gap:10px;background:var(--demo-feed);height:362px;overflow-y:auto;scrollbar-width:none;align-items:start;transition:background .3s ease}
 .demo-feed::-webkit-scrollbar{display:none}
-@media (max-width:560px){.demo-feed{grid-template-columns:30px 1fr;height:auto;min-height:330px}.demo-rail{display:none}}
 .demo-nav-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px;color:var(--text)}
 .demo-nav-item{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;opacity:.68}
 .demo-nav-item.is-active{opacity:1;background:var(--demo-nav-active)}
@@ -190,18 +192,17 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-ad-copy{min-width:0;flex:1}
 .demo-ad-copy strong{display:block;font-size:11.8px;color:var(--demo-ad-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .demo-ad-copy span{display:block;font-size:11px;color:var(--demo-ad-sub);line-height:1.3}
-.demo-ad-cta{flex:none;background:#ea580c;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .demo-shell.is-calm .demo-ad{opacity:0;max-height:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-9px}
 .demo-post-extra{opacity:0;max-height:0;padding-top:0;padding-bottom:0;border-width:0;margin-top:-9px;overflow:hidden;pointer-events:none;transition:all .38s ease}
 .demo-shell.is-calm .demo-post-extra{opacity:1;max-height:220px;padding:10px 11px;border-width:1px;margin-top:0;pointer-events:auto}
 .demo-post-extra-img{position:relative;height:42px;border-radius:10px;overflow:hidden;background:var(--demo-hidden-bg);border:1px solid var(--demo-hidden-border);display:flex;align-items:flex-end;padding:10px 11px;color:#fff;transition:all .35s ease}
-.demo-extra-scene{position:absolute;inset:0;width:100%;height:100%;opacity:.12;filter:grayscale(80%) contrast(1.05);transition:opacity .35s ease,filter .35s ease}
+.demo-extra-scene{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(135deg,#ec4899 0%,#8b5cf6 52%,#06b6d4 100%);opacity:.12;filter:grayscale(80%) contrast(1.05);transition:opacity .35s ease,filter .35s ease}
 .demo-post-extra-img:not(.is-revealed) .demo-media-cap{opacity:0;pointer-events:none}
 .demo-post-extra-img.is-revealed{height:88px;border-color:transparent}
 .demo-post-extra-img.is-revealed .demo-extra-scene{opacity:1;filter:none}
 .demo-post-extra-img.is-revealed .demo-eye{top:6px;width:26px;height:26px;border-radius:8px;opacity:.62;transform:translate(-50%,0)}
-.demo-rail{display:flex;flex-direction:column;gap:8px}
-.demo-side-box{background:var(--demo-card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:11.5px;color:var(--muted);transition:all .35s ease;overflow:hidden;max-height:170px}
+.demo-rail{display:flex;flex-direction:column;gap:8px;min-width:0}
+.demo-side-box{background:var(--demo-card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:11.5px;color:var(--muted);transition:all .35s ease;overflow:hidden;max-height:170px;min-width:0}
 .demo-side-box strong{display:block;color:var(--text);margin-bottom:4px;font-size:11.8px}
 .demo-search-pill{display:flex;align-items:center;gap:6px;background:var(--demo-pill);border-radius:999px;padding:6px 10px;min-height:24px;color:var(--muted);transition:background .3s ease}
 .demo-search-ico{opacity:.42;flex:none}
@@ -224,6 +225,17 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-cursor-ring{position:absolute;top:-8px;left:-7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--purple);opacity:0;transform:scale(.5)}
 .demo-cursor.is-clicking .demo-cursor-ring{animation:demoClick .45s ease-out}
 @keyframes demoClick{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(1.65)}}
+@media (max-width:560px){
+  .demo-nav-icos{display:none}
+  .demo-feed{grid-template-columns:minmax(0,1fr) 108px;gap:8px;padding:9px;height:auto;min-height:310px}
+  .demo-nav-rail{display:none}
+  .demo-post{padding:8px 9px;border-radius:12px}
+  .demo-rail{gap:6px}
+  .demo-side-box{padding:7px 8px;font-size:10.5px;border-radius:10px}
+  .demo-side-box strong{font-size:10.8px}
+  .demo-trend-item b{font-size:10.2px}
+  .demo-trend-item small{font-size:9.4px}
+}
 
 /* ---------- sections ---------- */
 section{position:relative}
@@ -271,9 +283,13 @@ footer a:hover{color:var(--purple)}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:620px){
-  .hero{padding:112px 0 64px}
+  .hero{padding:134px 0 58px}
+  .navlinks{display:contents}
   .navlinks a:not(.btn){display:none}
-  .nav .wrap{padding-top:10px;padding-bottom:12px;row-gap:10px}
+  .brand{margin-right:auto}
+  .nav .wrap{padding-top:10px;padding-bottom:10px;gap:8px}
+  .navlinks a.btn{flex:1 1 calc(50% - 4px);min-width:0;min-height:38px;padding:0 10px;font-size:13px;white-space:nowrap}
+  .hero .cta-row{display:none}
   .band{padding:68px 0}
   .wrap{padding:0 16px}
 }
@@ -349,14 +365,14 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
           <a class="btn btn-primary" href="#install">Add to Chrome</a>
           <a class="btn btn-ghost" href="#install">Add to Firefox</a>
         </div>
-        <span class="hero-note"><span class="dot"></span> 100% free · Works locally on X, LinkedIn, Facebook, Instagram, and custom sites</span>
+        <span class="hero-note"><span class="dot"></span> Works locally on X, LinkedIn, Facebook, Instagram, and custom sites</span>
       </div>
 
       <div class="demo-shell" id="demoShell">
         <div class="demo-cursor" id="demoCursor" aria-hidden="true">
           <span class="demo-cursor-ring"></span>
           <span class="demo-cursor-action">Right-click</span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff" stroke="#111827" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><path d="M4 2.5L4 19.2L8.4 14.9L11.6 21.5L14.2 20.2L11 13.7L17.2 13.7L4 2.5Z"/></svg>
+          <svg width="20" height="24" viewBox="0 0 20 24" fill="none"><path d="M2.5 2L2.5 18.6L6.6 14.8L9.6 21.6L12.1 20.5L9.1 13.7L15.2 13.7L2.5 2Z" fill="#ffffff" stroke="#111827" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
         </div>
 
         <div class="demo-menu" id="demoMenu" aria-hidden="true">
@@ -475,7 +491,6 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
                   <span>70% off ends tonight</span>
                 </div>
               </div>
-              <span class="demo-ad-cta">Claim</span>
             </div>
 
             <div class="demo-post demo-post-extra">
@@ -485,19 +500,17 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
               </div>
               <p class="demo-text demo-text-single">Protecting 30 quiet minutes each morning sparks my best creative ideas.</p>
               <div class="demo-post-extra-img" id="demoExtraMedia">
-                <svg class="demo-extra-scene" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <svg class="demo-extra-scene" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   <defs>
-                    <linearGradient id="dmPopBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ec4899"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
                     <linearGradient id="dmBolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
                   </defs>
-                  <rect width="320" height="96" fill="url(#dmPopBg)"/>
-                  <circle cx="52" cy="48" r="28" fill="url(#dmBolt)" opacity=".92"/>
-                  <circle cx="52" cy="48" r="38" fill="#fde047" opacity=".2"/>
-                  <polygon points="56,22 41,50 53,50 47,74 68,44 55,44" fill="#fffbeb"/>
-                  <path d="M98 76 Q160 44 222 68" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".28"/>
-                  <polygon points="246,20 288,44 242,76" fill="#22d3ee" opacity=".55"/>
-                  <circle cx="272" cy="64" r="22" fill="#a7f3d0" opacity=".45"/>
-                  <rect x="216" y="18" width="54" height="12" rx="6" fill="#ffffff" opacity=".32"/>
+                  <circle cx="64" cy="48" r="28" fill="#fde047" opacity=".22"/>
+                  <circle cx="64" cy="48" r="21" fill="url(#dmBolt)" opacity=".94"/>
+                  <polygon points="67,33 56,50 65,50 61,65 75,46 66,46" fill="#fffbeb"/>
+                  <path d="M108 66 Q164 40 218 58" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".32"/>
+                  <rect x="210" y="20" width="46" height="10" rx="5" fill="#ffffff" opacity=".35"/>
+                  <polygon points="244,26 280,46 240,68" fill="#22d3ee" opacity=".58"/>
+                  <circle cx="268" cy="58" r="17" fill="#a7f3d0" opacity=".52"/>
                 </svg>
                 <div class="demo-media-cap">A meaningless image</div>
                 <button class="demo-eye" id="demoExtraEye" type="button" title="Click to reveal photo">
@@ -590,7 +603,7 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
       <div class="install-copy">
         <p class="eyebrow">Get Easy Feed v1.0</p>
         <h3>Ready for Chrome and Firefox</h3>
-        <p>Free to install with no account needed. Pick your browser below to add Easy Feed to your toolbar.</p>
+        <p>No account needed. Pick your browser below to add Easy Feed to your toolbar.</p>
       </div>
       <div class="cta-row">
         <!-- Replace # with your live Chrome Web Store & Firefox Add-ons URLs once published -->
@@ -606,11 +619,11 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     <div class="head reveal">
       <p class="eyebrow">What's next</p>
       <h2>Calm browsing first, sync later</h2>
-      <p>Version 1.0 gives you the complete calm browsing core for free. Next up: optional cross-device settings sync and custom rule presets.</p>
+      <p>Version 1.0 gives you the complete calm browsing core right in your browser. Next up: optional cross-device settings sync and custom rule presets.</p>
     </div>
     <div class="chips reveal">
       <span class="chip-label">Roadmap</span>
-      <span class="pill on">v1.0 Free Core</span>
+      <span class="pill on">v1.0 Calm Core</span>
       <span class="pill">Chrome &amp; Firefox Stores</span>
       <span class="pill">Optional Cloud Sync (v1.1)</span>
       <span class="pill">Custom Keyword Filters</span>
