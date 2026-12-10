@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="efHillOff" x1="16" y1="45" x2="84" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a6b70"/><stop offset="1" stop-color="#2e8b57"/>
+    </linearGradient>
+    <linearGradient id="efCardBgOff" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7fbfa"/>
+    </linearGradient>
+    <clipPath id="efClipOff">
+      <rect x="6" y="10" width="84" height="84" rx="18"/>
+    </clipPath>
+  </defs>
+  <rect x="6" y="10" width="84" height="84" rx="18" fill="url(#efCardBgOff)"/>
+  <g clip-path="url(#efClipOff)" stroke="#0a6b70" stroke-width="3.2" stroke-linecap="round" opacity="0.065">
+    <path d="M17 26H44M50 26H60"/>
+    <path d="M17 37H66"/>
+    <path d="M17 81H49M55 81H72"/>
+  </g>
+  <rect x="6" y="10" width="84" height="84" rx="18" fill="none" stroke="#dde9e6" stroke-width="1.2"/>
+  <path d="M20 68Q48 43 76 65" fill="none" stroke="url(#efHillOff)" stroke-width="9.5" stroke-linecap="round"/>
+</svg>
