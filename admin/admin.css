@@ -513,6 +513,15 @@ button:disabled {
   flex: none;
 }
 
+.avatar.guest-avatar {
+  background: var(--field);
+  color: var(--muted);
+}
+
+.avatar.guest-avatar .browser-mini {
+  margin-left: 0;
+}
+
 .item-body {
   flex: 1;
   min-width: 0;
