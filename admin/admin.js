@@ -86,43 +86,10 @@
 
   // ── Tabs ──
   const TAB_KEY = 'easyfeed:adminTab';
-  const TAB_LABELS = { feedback: 'Feedback', users: 'Users', stats: 'Stats', system: 'System' };
-  const TABS_COLLAPSED_KEY = 'easyfeed:adminTabsCollapsed';
-
-  function setTopCardsCollapsed(collapsed) {
-    const wrap = $('topCardsWrap');
-    const toggle = $('topCardsToggle');
-    if (!wrap || !toggle) return;
-    wrap.classList.toggle('is-collapsed', collapsed);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    try {
-      localStorage.setItem(TABS_COLLAPSED_KEY, collapsed ? '1' : '0');
-    } catch (_err) {
-      // Ignore
-    }
-  }
-
-  if ($('topCardsToggle')) {
-    let initCollapsed = false;
-    try {
-      initCollapsed = localStorage.getItem(TABS_COLLAPSED_KEY) === '1';
-    } catch (_err) {
-      initCollapsed = false;
-    }
-    setTopCardsCollapsed(initCollapsed);
-    $('topCardsToggle').onclick = () => {
-      const isCollapsed = $('topCardsWrap') && $('topCardsWrap').classList.contains('is-collapsed');
-      setTopCardsCollapsed(!isCollapsed);
-    };
-  }
-
   function showTab(name) {
     document.querySelectorAll('#mainTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     for (const t of ['feedback', 'users', 'stats', 'system']) {
       $(`tab-${t}`).hidden = t !== name;
-    }
-    if ($('topCardsActiveLabel')) {
-      $('topCardsActiveLabel').textContent = TAB_LABELS[name] || name;
     }
     localStorage.setItem(TAB_KEY, name);
   }
