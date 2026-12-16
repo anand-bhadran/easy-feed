@@ -960,20 +960,22 @@
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([city, count]) => ({ label: city, count }));
 
-    const mixRows = [
+    const installTypeRows = [
       { label: 'Signed-in', count: accountCounts.signed },
-      { label: 'Guest', count: accountCounts.guest },
-      ...[...versionCounts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([ver, count]) => ({ label: `Version ${ver}`, count }))
+      { label: 'Guest', count: accountCounts.guest }
     ].filter((r) => r.count > 0);
+
+    const versionRows = [...versionCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([ver, count]) => ({ label: ver, count }));
 
     if ($('statsBreakdowns')) {
       $('statsBreakdowns').innerHTML = [
         renderBreakdownCard('Sites', siteRows, 'No site breakdown synced yet'),
         renderBreakdownCard('Browsers', browserRows, 'No browser data yet'),
         renderBreakdownCard('Locations', locationRows, 'No location data yet'),
-        renderBreakdownCard('Installs & Versions', mixRows, 'No install data yet')
+        renderBreakdownCard('Installs', installTypeRows, 'No install data yet'),
+        renderBreakdownCard('Versions', versionRows, 'No version data yet')
       ].join('');
     }
   }

@@ -693,6 +693,10 @@ button:disabled {
   gap: 9px;
 }
 
+.stats-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .stats-card h4 {
   margin: 0;
   font-size: 0.86rem;
