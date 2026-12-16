@@ -32,6 +32,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -54,6 +58,30 @@ body {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.account-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  white-space: nowrap;
+}
+
+.signout-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+
+.signout-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .brand {
