@@ -119,8 +119,8 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-url-text{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .demo-url-star{opacity:.48;flex:none;display:inline-flex}
 .demo-tray{display:flex;align-items:center;gap:6px;flex:none}
-.demo-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:9px;border:0;background:transparent;cursor:pointer;animation:demoExtGlow 2.8s ease-in-out infinite;transition:transform .18s ease,background .2s ease}
-@keyframes demoExtGlow{0%,100%{box-shadow:0 0 6px 1px rgba(155,140,255,.26)}50%{box-shadow:0 0 13px 3px rgba(155,140,255,.54)}}
+.demo-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border-radius:9px;border:0;background:transparent;cursor:pointer;animation:demoExtGlow 2.3s ease-in-out infinite;transition:transform .18s ease,background .2s ease}
+@keyframes demoExtGlow{0%,100%{box-shadow:0 0 8px 1px rgba(167,139,250,.38),0 0 0 1px rgba(167,139,250,.22)}50%{box-shadow:0 0 18px 5px rgba(167,139,250,.82),0 0 8px 2px rgba(45,212,191,.42),0 0 0 1.5px rgba(196,181,253,.58)}}
 .demo-toggle:hover{background:rgba(255,255,255,.12);transform:scale(1.06)}
 .demo-tray-sep{width:1px;height:14px;background:rgba(255,255,255,.16);margin:0 1px}
 .demo-tray-muted{opacity:.38;display:inline-flex;align-items:center;gap:6px}
@@ -220,10 +220,11 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-side-ad-badge{color:var(--demo-badge-ad-fg);background:var(--demo-badge-ad-bg);border:1px solid var(--demo-badge-ad-bd)}
 .demo-side-ad-btn{display:inline-block;margin-top:6px;background:#0284c7;color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px}
 .demo-shell.is-calm .demo-side-hide{opacity:0;max-height:0;padding-top:0;padding-bottom:0;border-width:0;transform:scale(.96);pointer-events:none}
-.demo-cursor{position:absolute;top:0;left:0;z-index:20;pointer-events:none;opacity:0;transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .25s ease}
-.demo-cursor svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.38))}
+.demo-cursor{position:absolute;top:0;left:0;z-index:20;pointer-events:none;opacity:0;will-change:transform;transition:transform .82s cubic-bezier(.4,0,.2,1),opacity .28s ease}
+.demo-cursor svg{display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.38));transition:transform .14s ease}
+.demo-cursor.is-clicking svg{transform:scale(.9)}
 .demo-cursor.is-visible{opacity:1}
-.demo-cursor-ring{position:absolute;top:-8px;left:-7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--purple);opacity:0;transform:scale(.5)}
+.demo-cursor-ring{position:absolute;top:-9px;left:-8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--purple);opacity:0;transform:scale(.5)}
 .demo-cursor.is-clicking .demo-cursor-ring{animation:demoClick .45s ease-out}
 @keyframes demoClick{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(1.65)}}
 @media (max-width:560px){
@@ -373,7 +374,7 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
         <div class="demo-cursor" id="demoCursor" aria-hidden="true">
           <span class="demo-cursor-ring"></span>
           <span class="demo-cursor-action">Right-click</span>
-          <svg width="20" height="24" viewBox="0 0 20 24" fill="none"><path d="M2.5 2L2.5 18.6L6.6 14.8L9.6 21.6L12.1 20.5L9.1 13.7L15.2 13.7L2.5 2Z" fill="#ffffff" stroke="#111827" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <svg width="26" height="30" viewBox="0 0 26 30" fill="none" shape-rendering="geometricPrecision"><path d="M4 2.5L4 22.8L9.2 17.9L13.1 26.6C13.4 27.3 14.2 27.6 14.9 27.3L16.7 26.5C17.4 26.2 17.7 25.4 17.4 24.7L13.5 16.2L20.4 16.2C21.3 16.2 21.8 15.1 21.1 14.4L5.8 1.9C5 1.3 4 1.8 4 2.5Z" fill="#ffffff" stroke="#111827" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>
         </div>
 
         <div class="demo-menu" id="demoMenu" aria-hidden="true">
@@ -784,8 +785,8 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     if(!cursor || !shell || !targetEl) return;
     var sr = shell.getBoundingClientRect();
     var tr = targetEl.getBoundingClientRect();
-    var x = tr.left - sr.left + tr.width * 0.52;
-    var y = tr.top - sr.top + tr.height * 0.56;
+    var x = tr.left - sr.left + tr.width * 0.45;
+    var y = tr.top - sr.top + tr.height * 0.52;
     cursor.classList.add('is-visible');
     cursor.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
   }
@@ -814,42 +815,42 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(eyeBtn);
-    }, 3900));
+    }, 3800));
 
     timers.push(setTimeout(function(){
       if(autoPaused || !media) return;
       pulseClick();
       media.classList.add('is-revealed');
       scheduleVideoPlay(true);
-    }, 4650));
+    }, 4750));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(btn);
-    }, 6900));
+    }, 6950));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       if(cursor) cursor.classList.add('is-right-clicking');
       pulseClick();
       setMenuOpen(true);
-    }, 7650));
+    }, 7900));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       if(cursor) cursor.classList.remove('is-right-clicking');
       setMenuOpen(false);
-    }, 10300));
+    }, 10500));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       pulseClick();
       setCalmMode(false);
-    }, 10950));
+    }, 11150));
 
     timers.push(setTimeout(function(){
       if(!autoPaused) runDemoCycle();
-    }, 13300));
+    }, 13500));
   }
 
   function scheduleResume(){
