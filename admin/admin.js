@@ -852,9 +852,13 @@
       : 'Stats for everyone';
     $('statsResetUserBtn').hidden = !targetUser;
 
-    const list = targetUser
+    const baseList = targetUser
       ? installStats.filter((s) => s.user_id === targetUser.id)
       : installStats;
+    const segList =
+      statsMetric === 'all'
+        ? baseList
+        : baseList.filter((s) => getInstallSegment(s) === statsMetric);
 
     const now = new Date();
     const barCount = statsSpan === 1 ? 3 : statsSpan;
@@ -867,11 +871,10 @@
     });
 
     const spanKeys = months.slice(-statsSpan).map((m) => m.key);
-    const activeRows = list.filter((s) => spanKeys.some((k) => isInstallActiveInMonth(s, k)));
-    const breakdownRows = activeRows.length ? activeRows : list;
+    const activeRows = segList.filter((s) => spanKeys.some((k) => isInstallActiveInMonth(s, k)));
 
     const countMonthInstalls = (key, seg) =>
-      list.filter(
+      baseList.filter(
         (s) =>
           isInstallActiveInMonth(s, key) &&
           (seg === 'all' || getInstallSegment(s) === seg)
@@ -883,7 +886,7 @@
     const versionCounts = new Map();
     const accountCounts = { signed: 0, guest: 0 };
 
-    for (const s of breakdownRows) {
+    for (const s of activeRows) {
       const seg = getInstallSegment(s);
       accountCounts[seg] += 1;
 
@@ -914,17 +917,20 @@
       }
     }
 
-    const coveredUserIds = new Set(breakdownRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
-    const profileScope = targetUser ? [targetUser] : profiles;
-    for (const p of profileScope) {
-      if (p && p.city && !coveredUserIds.has(p.id)) {
-        cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
+    if (statsMetric !== 'guest') {
+      const coveredUserIds = new Set(activeRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
+      const profileScope = targetUser ? [targetUser] : profiles;
+      for (const p of profileScope) {
+        const seenMonth = p && p.seen_at ? String(p.seen_at).slice(0, 7) : '';
+        if (p && p.city && !coveredUserIds.has(p.id) && (!seenMonth || spanKeys.includes(seenMonth))) {
+          cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
+        }
       }
     }
 
     $('statsKpis').innerHTML = [
       [activeRows.length, 'Active installs'],
-      [list.length, 'Total installs'],
+      [segList.length, 'Total installs'],
       [siteCounts.size, 'Sites enabled'],
       [cityCounts.size, 'Locations']
     ]
