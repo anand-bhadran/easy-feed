@@ -339,11 +339,71 @@ button:disabled {
 }
 
 /* Easy Nav icon-tile main tabs */
+.top-cards-wrap {
+  margin: 10px 0 14px;
+}
+
+.top-cards-head {
+  width: 100%;
+  min-height: 0;
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.top-cards-head:hover {
+  color: var(--ink);
+}
+
+.top-cards-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.top-cards-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+}
+
+.top-cards-active {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.top-cards-chevron {
+  font-size: 1rem;
+  line-height: 1;
+  transform: rotate(90deg);
+  transition: transform 0.16s ease;
+}
+
+.top-cards-wrap.is-collapsed .top-cards-chevron {
+  transform: rotate(0deg);
+}
+
+.top-cards-wrap.is-collapsed .tabs {
+  display: none;
+}
+
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin: 12px 0 14px;
+  margin: 6px 0 0;
 }
 
 .tab {

@@ -152,7 +152,21 @@
 
       <!-- Main Admin Workspace -->
       <div id="dashboard" hidden>
-        <nav class="tabs" id="mainTabs">
+        <div class="top-cards-wrap" id="topCardsWrap">
+          <button
+            type="button"
+            id="topCardsToggle"
+            class="top-cards-head"
+            aria-expanded="true"
+            aria-controls="mainTabs"
+          >
+            <span class="top-cards-title">
+              <span class="top-cards-kicker">Sections</span>
+              <span class="top-cards-active" id="topCardsActiveLabel">Feedback</span>
+            </span>
+            <span class="top-cards-chevron" aria-hidden="true">›</span>
+          </button>
+          <nav class="tabs" id="mainTabs">
           <button type="button" data-tab="feedback" class="tab on">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 20h9" />
@@ -184,7 +198,8 @@
             </svg>
             System
           </button>
-        </nav>
+          </nav>
+        </div>
 
         <!-- Feedback Tab -->
         <section id="tab-feedback">
