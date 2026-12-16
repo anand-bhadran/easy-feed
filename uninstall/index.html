@@ -250,30 +250,79 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     });
   }
 
+  var SUPA_URL = 'https://bgdgtlwahrlemkofesjt.supabase.co';
+  var SUPA_KEY = 'sb_publishable_Sxrd3iZdxxGmxunWfGABWQ_zzXGRfyY';
   var form = document.getElementById('uninstallForm');
+  var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
   var detailsBox = document.getElementById('detailsBox');
   var copyBtn = document.getElementById('copyFeedbackBtn');
   var statusEl = document.getElementById('feedbackStatus');
 
-  function buildMessage(){
+  function getPickedReasons(){
     var picked = [];
     document.querySelectorAll('input[name="reason"]:checked').forEach(function(cb){
-      picked.push('- ' + cb.value);
+      picked.push(cb.value);
     });
+    return picked;
+  }
+
+  function buildMessage(){
+    var picked = getPickedReasons();
     var note = (detailsBox.value || '').trim();
     if(picked.length === 0 && !note) return '';
-    var lines = ['Easy Feed Uninstall Feedback:'];
-    if(picked.length) lines.push('', 'Reasons:', picked.join('\n'));
-    if(note) lines.push('', 'Notes:', note);
+    var lines = ['Uninstall feedback:'];
+    if(picked.length) lines.push(picked.map(function(v){ return '- ' + v; }).join('\n'));
+    if(note) lines.push(note);
     return lines.join('\n');
+  }
+
+  function inferCategory(picked){
+    if(picked.indexOf('Missing a feature I needed') !== -1) return 'idea';
+    if(picked.some(function(r){ return /hide|look off|use/i.test(r); })) return 'bug';
+    return 'other';
+  }
+
+  function makeFeedbackId(){
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   }
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
-    var body = buildMessage() || 'Hi, here is my feedback on Easy Feed:\n';
-    var mailto = 'mailto:easynav.labs@gmail.com?subject=' + encodeURIComponent('Easy Feed — Uninstall Feedback') + '&body=' + encodeURIComponent(body);
-    window.location.href = mailto;
-    statusEl.textContent = 'Opening your email app — thank you for helping improve Easy Feed!';
+    var picked = getPickedReasons();
+    var body = buildMessage();
+    if(!body){
+      statusEl.textContent = 'Please select a reason or write a short note first.';
+      return;
+    }
+    if(submitBtn) submitBtn.disabled = true;
+    statusEl.textContent = 'Sending...';
+    fetch(SUPA_URL + '/rest/v1/feedback', {
+      method: 'POST',
+      headers: {
+        apikey: SUPA_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({
+        id: makeFeedbackId(),
+        category: inferCategory(picked),
+        site_label: 'Uninstall page',
+        version: '',
+        name: 'Uninstall feedback',
+        text: body.slice(0, 2000),
+        status: 'new',
+        reply: null
+      })
+    }).then(function(resp){
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      document.querySelectorAll('input[name="reason"]:checked').forEach(function(cb){ cb.checked = false; });
+      detailsBox.value = '';
+      statusEl.textContent = 'Thank you! Your feedback has been sent.';
+    }).catch(function(){
+      statusEl.textContent = 'Could not send right now — click Copy and email easynav.labs@gmail.com.';
+    }).finally(function(){
+      if(submitBtn) submitBtn.disabled = false;
+    });
   });
 
   copyBtn.addEventListener('click', function(){
@@ -282,7 +331,7 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
       navigator.clipboard.writeText(body).then(function(){
         statusEl.textContent = 'Feedback copied! You can email it to easynav.labs@gmail.com.';
       }).catch(function(){
-        statusEl.textContent = 'Could not copy automatically — please use Send feedback by email.';
+        statusEl.textContent = 'Could not copy automatically — please email easynav.labs@gmail.com.';
       });
     }
   });

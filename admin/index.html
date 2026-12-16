@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Easy Feed · Admin</title>
+    <link rel="icon" href="./icon.png" type="image/png" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icon.png" alt="Easy Feed" class="brand-logo" />
+          <div>
+            <h1>Easy Feed · Admin</h1>
+            <div class="muted" id="adminSubtitle">Users, stats &amp; feedback dashboard</div>
+          </div>
+        </div>
+        <div id="accountBar" hidden class="row" style="flex: 0 0 auto">
+          <span class="muted" id="adminWho"></span>
+          <button type="button" id="signOutBtn">Sign out</button>
+        </div>
+      </header>
+
+      <section id="setupCard" class="card setup-banner" hidden>
+        <strong>Supabase not configured yet</strong>
+        <p class="muted">
+          Run <code>supabase/01_schema.sql</code> and <code>supabase/02_inbox_and_stats.sql</code> in
+          your Supabase project, then paste your Project URL and Publishable Key into
+          <code>admin/config.js</code> (and <code>src/config.js</code>).
+        </p>
+      </section>
+
+      <!-- Admin Login -->
+      <section id="loginCard" class="card signin-box">
+        <h2>Admin sign in</h2>
+        <p class="muted">
+          Only admin accounts can sign in here. Enter your email to receive a 6-digit login code.
+        </p>
+        <div class="row" style="margin-top: 10px">
+          <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="email" />
+          <button type="button" id="loginSendBtn" class="primary" style="flex: 0 0 auto">
+            Send code
+          </button>
+        </div>
+        <div id="loginCodeRow" class="row" style="margin-top: 10px" hidden>
+          <input
+            type="text"
+            id="loginCode"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="6-digit code"
+            autocomplete="one-time-code"
+          />
+          <button type="button" id="loginVerifyBtn" class="primary" style="flex: 0 0 auto">
+            Sign in
+          </button>
+        </div>
+        <p id="loginMsg" class="muted" style="margin-top: 10px"></p>
+      </section>
+
+      <!-- Main Admin Workspace -->
+      <div id="dashboard" hidden>
+        <nav class="tabs" id="mainTabs">
+          <button type="button" data-tab="feedback" class="on">
+            Feedback <span id="tabFbCount"></span>
+          </button>
+          <button type="button" data-tab="users">
+            Users <span id="tabUsersCount"></span>
+          </button>
+          <button type="button" data-tab="stats">Stats</button>
+          <button type="button" data-tab="system">System</button>
+        </nav>
+
+        <!-- Feedback Tab -->
+        <section id="tab-feedback" class="card" style="margin-top: 12px">
+          <div class="toolbar">
+            <div class="switch-group subtabs" id="fbSubtabs">
+              <button type="button" data-fb="new" class="on">New <span></span></button>
+              <button type="button" data-fb="done">Done <span></span></button>
+              <button type="button" data-fb="archive">Archive <span></span></button>
+            </div>
+            <button type="button" id="fbAddOpen" class="primary">+ Add feedback</button>
+          </div>
+          <div id="fbList" class="list"></div>
+        </section>
+
+        <!-- Users Tab -->
+        <section id="tab-users" class="card" style="margin-top: 12px" hidden>
+          <div class="toolbar">
+            <div class="switch-group subtabs" id="usSubtabs">
+              <button type="button" data-us="active" class="on">Active <span></span></button>
+              <button type="button" data-us="pending">Pending <span></span></button>
+              <button type="button" data-us="guests">Guests <span></span></button>
+            </div>
+            <button type="button" id="addUserOpen" class="primary">+ Add user</button>
+          </div>
+          <p class="muted" id="usersSummary"></p>
+          <div id="us-active" class="list"></div>
+          <div id="us-pending" class="list" hidden></div>
+          <div id="us-guests" class="list" hidden></div>
+        </section>
+
+        <!-- Stats Tab -->
+        <section id="tab-stats" class="card" style="margin-top: 12px" hidden>
+          <div class="toolbar">
+            <strong id="statsHeading">Stats for everyone</strong>
+            <div class="switch-group" id="statsSpan">
+              <button type="button" data-m="1" class="on">Monthly</button>
+              <button type="button" data-m="6">6 months</button>
+              <button type="button" data-m="12">Yearly</button>
+            </div>
+          </div>
+          <div id="statsKpis" class="kpi-grid"></div>
+          <div class="toolbar" style="margin-top: 10px">
+            <div class="switch-group" id="statsMetric">
+              <button type="button" data-k="media" class="on">Media faded</button>
+              <button type="button" data-k="ads">Ads hidden</button>
+              <button type="button" data-k="installs">Active installs</button>
+            </div>
+            <button type="button" id="statsResetUserBtn" hidden>Back to all users</button>
+          </div>
+          <div id="statsChart" class="bars"></div>
+        </section>
+
+        <!-- System Tab -->
+        <section id="tab-system" class="card" style="margin-top: 12px" hidden>
+          <p class="muted">How Easy Feed fits together. Click any card for details.</p>
+          <div class="sys-grid" id="sysGrid">
+            <button type="button" class="sys-box on" data-sys="extension">
+              <b>🧩 Chrome Extension</b>
+              <span class="muted">Fades feed media, hides ads, syncs settings</span>
+            </button>
+            <button type="button" class="sys-box" data-sys="auth">
+              <b>🔑 Supabase Auth</b>
+              <span class="muted">Passwordless 6-digit email OTP sign-in</span>
+            </button>
+            <button type="button" class="sys-box" data-sys="db">
+              <b>🗄️ PostgreSQL DB</b>
+              <span class="muted">Profiles, user_data, feedback &amp; install_stats</span>
+            </button>
+            <button type="button" class="sys-box" data-sys="local">
+              <b>🔒 Browser Local</b>
+              <span class="muted">Browsing URLs &amp; feed DOM never leave Chrome</span>
+            </button>
+          </div>
+          <div id="sysNote" class="sys-note"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <dialog id="addUserModal" class="pop">
+      <button type="button" class="pop-x" id="addUserClose">×</button>
+      <h3>Add user</h3>
+      <p class="muted">Pre-assign role and plan before their first sign-in.</p>
+      <label class="field-lbl">Email</label>
+      <input type="email" id="invEmail" placeholder="user@example.com" />
+      <div class="row" style="margin-top: 8px">
+        <div>
+          <label class="field-lbl">First name</label>
+          <input type="text" id="invFirst" maxlength="40" />
+        </div>
+        <div>
+          <label class="field-lbl">Last name</label>
+          <input type="text" id="invLast" maxlength="40" />
+        </div>
+      </div>
+      <label class="field-lbl">Role</label>
+      <div class="switch-group" id="invRole">
+        <button type="button" data-v="user" class="on">User</button>
+        <button type="button" data-v="admin">Admin</button>
+      </div>
+      <label class="field-lbl">Plan (future-ready)</label>
+      <div class="switch-group" id="invPlan">
+        <button type="button" data-v="free" class="on">Free</button>
+        <button type="button" data-v="premium">Premium</button>
+      </div>
+      <div class="row" style="margin-top: 14px">
+        <button type="button" id="invSaveBtn" class="primary">Save invite</button>
+      </div>
+    </dialog>
+
+    <!-- Edit User Modal -->
+    <dialog id="editUserModal" class="pop">
+      <button type="button" class="pop-x" id="editUserClose">×</button>
+      <h3>Edit user</h3>
+      <p class="muted" id="euEmail"></p>
+      <div class="row">
+        <div>
+          <label class="field-lbl">First name</label>
+          <input type="text" id="euFirst" maxlength="40" />
+        </div>
+        <div>
+          <label class="field-lbl">Last name</label>
+          <input type="text" id="euLast" maxlength="40" />
+        </div>
+      </div>
+      <label class="field-lbl">Role</label>
+      <div class="switch-group" id="euRole">
+        <button type="button" data-v="user">User</button>
+        <button type="button" data-v="admin">Admin</button>
+      </div>
+      <label class="field-lbl">Plan</label>
+      <div class="switch-group" id="euPlan">
+        <button type="button" data-v="free">Free</button>
+        <button type="button" data-v="premium">Premium</button>
+      </div>
+      <div class="row" style="margin-top: 14px">
+        <button type="button" id="euSaveBtn" class="primary">Save changes</button>
+      </div>
+    </dialog>
+
+    <!-- Add Admin Feedback Modal -->
+    <dialog id="fbAddModal" class="pop">
+      <button type="button" class="pop-x" id="fbAddClose">×</button>
+      <h3>Add admin note / feedback</h3>
+      <label class="field-lbl">Category</label>
+      <select id="fbAddCat">
+        <option value="bug">Bug</option>
+        <option value="site">Site support</option>
+        <option value="idea">Feature idea</option>
+        <option value="other">Other</option>
+      </select>
+      <label class="field-lbl">Message</label>
+      <textarea id="fbAddText" rows="4" maxlength="2000" placeholder="Note..."></textarea>
+      <div class="row" style="margin-top: 12px">
+        <button type="button" id="fbAddSave" class="primary">Save</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="config.js"></script>
+    <script src="supa.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

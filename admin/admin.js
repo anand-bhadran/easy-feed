@@ -1,0 +1,636 @@
+/**
+ * EasyFeed Admin Panel Controller.
+ * Modeled after EasyNav's admin dashboard: Admin OTP login, Feedback, Users, Stats, and System.
+ */
+(function initEasyFeedAdmin() {
+  'use strict';
+
+  const cfg = window.EASYFEED_ADMIN_CONFIG || {};
+  const supa = window.EASYFEED_ADMIN_SUPA.createAdminSupa({
+    url: cfg.url,
+    publishableKey: cfg.publishableKey,
+    storageKey: 'easyfeed:admin-auth'
+  });
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let session = null;
+  let profiles = [];
+  let invites = [];
+  let feedbackRows = [];
+  let installStats = [];
+  let fbFilter = 'new';
+  let usersFilter = 'active';
+  let statsSpan = 1;
+  let statsMetric = 'media';
+  let statsUserId = null;
+
+  let toastTimer = null;
+  function toast(msg, isErr = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = `toast${isErr ? ' err' : ''}`;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+    }, 3000);
+  }
+
+  function day(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  function fullName(p) {
+    return [p.first_name, p.last_name].map((x) => (x || '').trim()).filter(Boolean).join(' ');
+  }
+
+  // ── Tabs ──
+  const TAB_KEY = 'easyfeed:adminTab';
+  function showTab(name) {
+    document.querySelectorAll('#mainTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    for (const t of ['feedback', 'users', 'stats', 'system']) {
+      $(`tab-${t}`).hidden = t !== name;
+    }
+    localStorage.setItem(TAB_KEY, name);
+  }
+  document.querySelectorAll('#mainTabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+
+  // ── Auth ──
+  let pendingLoginEmail = '';
+  $('loginSendBtn').onclick = async () => {
+    const email = $('loginEmail').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      $('loginMsg').textContent = 'Enter a valid email address.';
+      return;
+    }
+    $('loginSendBtn').disabled = true;
+    $('loginMsg').textContent = 'Checking admin access...';
+    try {
+      const ok = await supa.rpc('admin_email_ok', { p_email: email });
+      if (!ok) {
+        $('loginMsg').textContent = 'Only admin accounts can sign in here.';
+        return;
+      }
+      await supa.sendCode(email);
+      pendingLoginEmail = email;
+      $('loginCodeRow').hidden = false;
+      $('loginMsg').textContent = `6-digit code sent to ${email}.`;
+      $('loginCode').focus();
+    } catch (err) {
+      $('loginMsg').textContent = err.message || 'Could not send code.';
+    } finally {
+      $('loginSendBtn').disabled = false;
+    }
+  };
+
+  $('loginVerifyBtn').onclick = async () => {
+    $('loginVerifyBtn').disabled = true;
+    $('loginMsg').textContent = 'Verifying...';
+    try {
+      await supa.verifyCode(pendingLoginEmail, $('loginCode').value);
+      $('loginCode').value = '';
+      $('loginMsg').textContent = '';
+      await boot();
+    } catch (err) {
+      $('loginMsg').textContent = err.message || 'Invalid code.';
+    } finally {
+      $('loginVerifyBtn').disabled = false;
+    }
+  };
+
+  $('signOutBtn').onclick = async () => {
+    await supa.signOut();
+    session = null;
+    $('dashboard').hidden = true;
+    $('accountBar').hidden = true;
+    $('loginCard').hidden = false;
+    $('loginCodeRow').hidden = true;
+  };
+
+  // ── Feedback ──
+  document.querySelectorAll('#fbSubtabs button').forEach((b) => {
+    b.onclick = () => {
+      fbFilter = b.dataset.fb;
+      document.querySelectorAll('#fbSubtabs button').forEach((x) => x.classList.toggle('on', x === b));
+      drawFeedback();
+    };
+  });
+
+  function drawFeedback() {
+    const counts = { new: 0, done: 0, archive: 0 };
+    for (const r of feedbackRows) {
+      if (counts[r.status] !== undefined) counts[r.status] += 1;
+    }
+    $('tabFbCount').textContent = counts.new ? String(counts.new) : '';
+    document.querySelectorAll('#fbSubtabs button').forEach((b) => {
+      const n = counts[b.dataset.fb] || 0;
+      b.querySelector('span').textContent = n ? String(n) : '';
+    });
+
+    const filtered = feedbackRows.filter((r) => r.status === fbFilter);
+    const box = $('fbList');
+    box.innerHTML = filtered.length ? '' : `<p class="muted">No ${fbFilter} feedback yet.</p>`;
+
+    for (const r of filtered) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      const metaBits = [
+        r.category || 'other',
+        r.site_label || null,
+        r.version ? `v${r.version}` : null,
+        r.name || 'Anonymous',
+        day(r.created_at)
+      ].filter(Boolean);
+
+      div.innerHTML = `
+        <div class="avatar">${esc((r.name || 'A').charAt(0).toUpperCase())}</div>
+        <div class="item-body">
+          <div class="item-title">
+            <span>${esc(r.name || 'Anonymous')}</span>
+            <span class="chip">${esc(r.category || 'other')}</span>
+            ${r.site_label ? `<span class="chip">${esc(r.site_label)}</span>` : ''}
+          </div>
+          <div class="muted">${esc(metaBits.join(' · '))}</div>
+          <p class="item-text">${esc(r.text)}</p>
+          ${r.reply ? `<div class="reply-box">↩ Reply: ${esc(r.reply)} · ${day(r.reply_at)}</div>` : ''}
+          <div class="item-actions">
+            <button type="button" data-reply>Reply</button>
+            ${r.status !== 'done' ? '<button type="button" class="primary" data-status="done">Mark done</button>' : ''}
+            ${r.status !== 'archive' ? '<button type="button" data-status="archive">Archive</button>' : ''}
+            ${r.status !== 'new' ? '<button type="button" data-status="new">Reopen</button>' : ''}
+            <button type="button" class="danger" data-del>Delete</button>
+          </div>
+        </div>
+      `;
+
+      div.querySelector('[data-reply]').onclick = async () => {
+        const reply = prompt('Reply (user sees this in the extension Feedback tab):', r.reply || '');
+        if (reply === null) return;
+        const text = reply.trim().slice(0, 500);
+        try {
+          await supa.rest('feedback', {
+            method: 'PATCH',
+            query: `id=eq.${encodeURIComponent(r.id)}`,
+            body: { reply: text || null, reply_at: text ? new Date().toISOString() : null }
+          });
+          toast(text ? 'Reply saved ✓' : 'Reply removed');
+          await loadAll();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      };
+
+      div.querySelectorAll('[data-status]').forEach((btn) => {
+        btn.onclick = async () => {
+          try {
+            await supa.rest('feedback', {
+              method: 'PATCH',
+              query: `id=eq.${encodeURIComponent(r.id)}`,
+              body: { status: btn.dataset.status }
+            });
+            toast('Updated ✓');
+            await loadAll();
+          } catch (err) {
+            toast(err.message, true);
+          }
+        };
+      });
+
+      div.querySelector('[data-del]').onclick = async () => {
+        if (!confirm('Delete this feedback entry?')) return;
+        try {
+          await supa.rest('feedback', {
+            method: 'DELETE',
+            query: `id=eq.${encodeURIComponent(r.id)}`
+          });
+          toast('Deleted');
+          await loadAll();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      };
+
+      box.appendChild(div);
+    }
+  }
+
+  $('fbAddOpen').onclick = () => {
+    $('fbAddText').value = '';
+    $('fbAddModal').showModal();
+  };
+  $('fbAddClose').onclick = () => $('fbAddModal').close();
+  $('fbAddSave').onclick = async () => {
+    const text = $('fbAddText').value.trim();
+    if (!text) return toast('Write a message first', true);
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      await supa.rest('feedback', {
+        method: 'POST',
+        body: {
+          id,
+          name: 'Admin',
+          category: $('fbAddCat').value,
+          version: 'admin',
+          text: text.slice(0, 2000),
+          status: 'new'
+        }
+      });
+      $('fbAddModal').close();
+      toast('Feedback added ✓');
+      await loadAll();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+
+  // ── Users ──
+  document.querySelectorAll('#usSubtabs button').forEach((b) => {
+    b.onclick = () => {
+      usersFilter = b.dataset.us;
+      document.querySelectorAll('#usSubtabs button').forEach((x) => x.classList.toggle('on', x === b));
+      $('us-active').hidden = usersFilter !== 'active';
+      $('us-pending').hidden = usersFilter !== 'pending';
+      $('us-guests').hidden = usersFilter !== 'guests';
+    };
+  });
+
+  function bindSwitch(groupId, onPick) {
+    const grp = $(groupId);
+    grp.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        grp.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        onPick(b.dataset.v);
+      };
+    });
+  }
+
+  function drawUsers(signedInIds) {
+    const unused = [];
+    const active = [];
+    for (const p of profiles) {
+      if (signedInIds && !signedInIds.has(p.id) && p.id !== session.user.id && p.role !== 'admin') {
+        unused.push(p);
+      } else {
+        active.push(p);
+      }
+    }
+
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const guests = installStats.filter(
+      (s) => !s.user_id && /guest/.test(s.version || '') && (s.updated_at || '') >= since
+    );
+
+    const adminsCount = active.filter((p) => p.role === 'admin').length;
+    const premiumCount = active.filter((p) => p.plan === 'premium').length;
+    $('usersSummary').textContent = `${active.length} active user${active.length === 1 ? '' : 's'} · ${adminsCount} admin${adminsCount === 1 ? '' : 's'} · ${premiumCount} premium`;
+    $('tabUsersCount').textContent = active.length ? String(active.length) : '';
+
+    document.querySelector('#usSubtabs [data-us="active"] span').textContent = active.length ? String(active.length) : '';
+    const pendingCount = invites.length + unused.length;
+    document.querySelector('#usSubtabs [data-us="pending"] span').textContent = pendingCount ? String(pendingCount) : '';
+    document.querySelector('#usSubtabs [data-us="guests"] span').textContent = guests.length ? String(guests.length) : '';
+
+    const activeBox = $('us-active');
+    activeBox.innerHTML = active.length ? '' : '<p class="muted">No active users yet.</p>';
+    const sorted = [...active].sort((a, b) => (b.id === session.user.id) - (a.id === session.user.id));
+
+    for (const p of sorted) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      const label = fullName(p) || p.email || '?';
+      const initial = label.trim().charAt(0).toUpperCase();
+      const devCount = installStats.filter((s) => s.user_id === p.id).length;
+
+      div.innerHTML = `
+        <div class="avatar">${esc(initial)}</div>
+        <div class="item-body">
+          <div class="item-title">
+            <span>${esc(label)}</span>
+            ${p.id === session.user.id ? '<span class="chip you">You</span>' : ''}
+            ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">User</span>'}
+            ${p.plan === 'premium' ? '<span class="chip premium">Premium</span>' : '<span class="chip">Free</span>'}
+          </div>
+          <div class="muted">${esc(p.email || '')} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
+          <div class="item-actions">
+            <button type="button" data-edit>Edit</button>
+            <button type="button" data-stats>Stats</button>
+          </div>
+        </div>
+      `;
+
+      div.querySelector('[data-edit]').onclick = () => openEditUser(p);
+      div.querySelector('[data-stats]').onclick = () => {
+        statsUserId = p.id;
+        showTab('stats');
+        drawStats();
+      };
+      activeBox.appendChild(div);
+    }
+
+    const pendingBox = $('us-pending');
+    pendingBox.innerHTML = pendingCount ? '' : '<p class="muted">Nobody waiting to sign in.</p>';
+
+    for (const inv of invites) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      const label = fullName(inv) || inv.email;
+      div.innerHTML = `
+        <div class="avatar">${esc(label.charAt(0).toUpperCase())}</div>
+        <div class="item-body">
+          <div class="item-title">
+            <span>${esc(label)}</span>
+            <span class="chip">Invited</span>
+            ${inv.role === 'admin' ? '<span class="chip admin">Admin</span>' : ''}
+            ${inv.plan === 'premium' ? '<span class="chip premium">Premium</span>' : ''}
+          </div>
+          <div class="muted">${esc(inv.email)} · added ${day(inv.created_at)} · waiting for first sign-in</div>
+          <div class="item-actions">
+            <button type="button" class="danger" data-cancel>Cancel invite</button>
+          </div>
+        </div>
+      `;
+      div.querySelector('[data-cancel]').onclick = async () => {
+        await supa.rest('invites', { method: 'DELETE', query: `email=eq.${encodeURIComponent(inv.email)}` });
+        toast('Invite cancelled');
+        await loadAll();
+      };
+      pendingBox.appendChild(div);
+    }
+
+    for (const p of unused) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div class="avatar">${esc((p.email || '?').charAt(0).toUpperCase())}</div>
+        <div class="item-body">
+          <div class="item-title"><span>${esc(p.email || '?')}</span><span class="chip">Never signed in</span></div>
+          <div class="muted">Created ${day(p.created_at)}</div>
+          <div class="item-actions">
+            <button type="button" class="danger" data-rm>Remove</button>
+          </div>
+        </div>
+      `;
+      const rmBtn = div.querySelector('[data-rm]');
+      let armed = 0;
+      rmBtn.onclick = async () => {
+        if (Date.now() - armed > 4000) {
+          armed = Date.now();
+          rmBtn.textContent = 'Tap again to remove';
+          return;
+        }
+        const ok = await supa.rpc('admin_remove_unused', { p_id: p.id });
+        toast(ok ? 'Removed' : 'Could not remove', !ok);
+        await loadAll();
+      };
+      pendingBox.appendChild(div);
+    }
+
+    const guestsBox = $('us-guests');
+    guestsBox.innerHTML = guests.length ? '' : '<p class="muted">No active guest browsers in the last 30 days.</p>';
+    guests.forEach((g, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div class="avatar">🧩</div>
+        <div class="item-body">
+          <div class="item-title"><span>Browser install #${idx + 1}</span><span class="chip">Guest</span></div>
+          <div class="muted">${esc(g.version || '')} · last active ${day(g.updated_at)}</div>
+        </div>
+      `;
+      guestsBox.appendChild(div);
+    });
+  }
+
+  // Add / Edit User Modals
+  let invRole = 'user';
+  let invPlan = 'free';
+  bindSwitch('invRole', (v) => (invRole = v));
+  bindSwitch('invPlan', (v) => (invPlan = v));
+
+  $('addUserOpen').onclick = () => {
+    $('invEmail').value = '';
+    $('invFirst').value = '';
+    $('invLast').value = '';
+    $('addUserModal').showModal();
+  };
+  $('addUserClose').onclick = () => $('addUserModal').close();
+  $('invSaveBtn').onclick = async () => {
+    const email = $('invEmail').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email', true);
+    const first_name = $('invFirst').value.trim().slice(0, 40);
+    const last_name = $('invLast').value.trim().slice(0, 40);
+
+    const existing = profiles.find((p) => (p.email || '').toLowerCase() === email);
+    try {
+      if (existing) {
+        await supa.rest('profiles', {
+          method: 'PATCH',
+          query: `id=eq.${encodeURIComponent(existing.id)}`,
+          body: { first_name, last_name, role: invRole, plan: invPlan }
+        });
+      } else {
+        await supa.rest('invites', {
+          method: 'POST',
+          prefer: 'resolution=merge-duplicates',
+          body: { email, first_name, last_name, role: invRole, plan: invPlan }
+        });
+      }
+      $('addUserModal').close();
+      toast('Saved ✓');
+      await loadAll();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+
+  let editingProfile = null;
+  let euRole = 'user';
+  let euPlan = 'free';
+  bindSwitch('euRole', (v) => (euRole = v));
+  bindSwitch('euPlan', (v) => (euPlan = v));
+
+  function openEditUser(p) {
+    editingProfile = p;
+    $('euEmail').textContent = p.email || '';
+    $('euFirst').value = p.first_name || '';
+    $('euLast').value = p.last_name || '';
+    euRole = p.role === 'admin' ? 'admin' : 'user';
+    euPlan = p.plan === 'premium' ? 'premium' : 'free';
+    document.querySelectorAll('#euRole button').forEach((b) => b.classList.toggle('on', b.dataset.v === euRole));
+    document.querySelectorAll('#euPlan button').forEach((b) => b.classList.toggle('on', b.dataset.v === euPlan));
+    $('editUserModal').showModal();
+  }
+  $('editUserClose').onclick = () => $('editUserModal').close();
+  $('euSaveBtn').onclick = async () => {
+    if (!editingProfile) return;
+    try {
+      await supa.rest('profiles', {
+        method: 'PATCH',
+        query: `id=eq.${encodeURIComponent(editingProfile.id)}`,
+        body: {
+          first_name: $('euFirst').value.trim().slice(0, 40),
+          last_name: $('euLast').value.trim().slice(0, 40),
+          role: euRole,
+          plan: euPlan
+        }
+      });
+      $('editUserModal').close();
+      toast('User updated ✓');
+      await loadAll();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+
+  // ── Stats ──
+  document.querySelectorAll('#statsSpan button').forEach((b) => {
+    b.onclick = () => {
+      statsSpan = Number(b.dataset.m);
+      document.querySelectorAll('#statsSpan button').forEach((x) => x.classList.toggle('on', x === b));
+      drawStats();
+    };
+  });
+  document.querySelectorAll('#statsMetric button').forEach((b) => {
+    b.onclick = () => {
+      statsMetric = b.dataset.k;
+      document.querySelectorAll('#statsMetric button').forEach((x) => x.classList.toggle('on', x === b));
+      drawStats();
+    };
+  });
+  $('statsResetUserBtn').onclick = () => {
+    statsUserId = null;
+    drawStats();
+  };
+
+  function drawStats() {
+    const targetUser = statsUserId ? profiles.find((p) => p.id === statsUserId) : null;
+    $('statsHeading').textContent = targetUser
+      ? `Stats · ${fullName(targetUser) || targetUser.email}`
+      : 'Stats for everyone';
+    $('statsResetUserBtn').hidden = !targetUser;
+
+    const list = targetUser
+      ? installStats.filter((s) => s.user_id === targetUser.id)
+      : installStats;
+
+    const now = new Date();
+    const barCount = statsSpan === 1 ? 3 : statsSpan;
+    const months = Array.from({ length: barCount }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (barCount - 1) + i, 1);
+      return {
+        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+        label: d.toLocaleDateString(undefined, { month: 'short' })
+      };
+    });
+
+    const spanKeys = months.slice(-statsSpan).map((m) => m.key);
+    const sumKey = (keys, field) =>
+      list.reduce((acc, s) => acc + keys.reduce((t, k) => t + ((s.months && s.months[k] && s.months[k][field]) || 0), 0), 0);
+    const activeCount = (keys) =>
+      list.filter((s) => keys.some((k) => s.months && s.months[k] && (s.months[k].media || s.months[k].ads))).length;
+
+    const totalMedia = sumKey(spanKeys, 'media');
+    const totalAds = sumKey(spanKeys, 'ads');
+    const activeInstalls = activeCount(spanKeys);
+
+    $('statsKpis').innerHTML = [
+      [activeInstalls, 'Active installs'],
+      [list.length, 'Total installs'],
+      [totalMedia, 'Media items faded'],
+      [totalAds, 'Ads hidden']
+    ]
+      .map(([v, lbl]) => `<div class="kpi-card"><b>${v.toLocaleString()}</b><small>${lbl}</small></div>`)
+      .join('');
+
+    const vals = months.map((m) =>
+      statsMetric === 'installs' ? activeCount([m.key]) : sumKey([m.key], statsMetric)
+    );
+    const maxVal = Math.max(1, ...vals);
+
+    $('statsChart').innerHTML = months
+      .map((m, i) => {
+        const h = Math.max(4, Math.round((vals[i] / maxVal) * 110));
+        return `<div class="bar-col${i === barCount - 1 ? ' now' : ''}"><b>${vals[i]}</b><i style="height:${h}px"></i><span>${m.label}</span></div>`;
+      })
+      .join('');
+  }
+
+  // ── System Architecture Notes ──
+  const SYS_NOTES = {
+    extension: ['Chrome Extension (MV3)', 'Fades feed media in-place, hides ads, stores preferences in chrome.storage.sync, and syncs to Supabase when signed in.'],
+    auth: ['Supabase Auth', 'Passwordless 6-digit email OTP codes. Separate session keys keep admin login isolated from regular extension accounts.'],
+    db: ['PostgreSQL + RLS', 'Tables: profiles (user/admin role & free/premium plan), invites, user_data, feedback, and install_stats protected by Row-Level Security.'],
+    local: ['Privacy Boundary', 'Browsing history, page URLs, and feed text never leave Chrome. Only aggregate monthly faded/ad counts and voluntary feedback go to Supabase.']
+  };
+
+  function showSysNote(key) {
+    document.querySelectorAll('#sysGrid .sys-box').forEach((b) => b.classList.toggle('on', b.dataset.sys === key));
+    const [title, desc] = SYS_NOTES[key];
+    $('sysNote').innerHTML = `<b>${esc(title)}</b><p class="muted" style="margin:4px 0 0">${esc(desc)}</p>`;
+  }
+  document.querySelectorAll('#sysGrid .sys-box').forEach((b) => (b.onclick = () => showSysNote(b.dataset.sys)));
+  showSysNote('extension');
+
+  // ── Data Loading ──
+  async function loadAll() {
+    const [fb, prof, inv, st, signedIds] = await Promise.all([
+      supa.rest('feedback', { query: 'select=*&order=created_at.desc&limit=200' }).catch(() => []),
+      supa.rest('profiles', { query: 'select=*&order=created_at.desc' }).catch(() => []),
+      supa.rest('invites', { query: 'select=*&order=created_at.asc' }).catch(() => []),
+      supa.rest('install_stats', { query: 'select=*&order=updated_at.desc' }).catch(() => []),
+      supa.rpc('admin_signed_in_ids').catch(() => null)
+    ]);
+
+    feedbackRows = Array.isArray(fb) ? fb : [];
+    profiles = Array.isArray(prof) ? prof : [];
+    invites = Array.isArray(inv) ? inv : [];
+    installStats = Array.isArray(st) ? st : [];
+
+    const signedSet = Array.isArray(signedIds) ? new Set(signedIds) : null;
+    drawFeedback();
+    drawUsers(signedSet);
+    drawStats();
+  }
+
+  async function boot() {
+    if (!supa.isConfigured()) {
+      $('setupCard').hidden = false;
+      $('loginCard').hidden = true;
+      return;
+    }
+
+    session = await supa.getSession();
+    if (!session || !session.user) {
+      $('loginCard').hidden = false;
+      $('dashboard').hidden = true;
+      $('accountBar').hidden = true;
+      return;
+    }
+
+    const meRows = await supa
+      .rest('profiles', { query: `id=eq.${encodeURIComponent(session.user.id)}&select=*` })
+      .catch(() => []);
+    const me = Array.isArray(meRows) && meRows[0] ? meRows[0] : null;
+    if (!me || me.role !== 'admin') {
+      $('loginMsg').textContent = 'This account does not have admin access.';
+      await supa.signOut();
+      return;
+    }
+
+    $('loginCard').hidden = true;
+    $('dashboard').hidden = false;
+    $('accountBar').hidden = false;
+    $('adminWho').textContent = me.email || session.user.email || '';
+
+    const savedTab = localStorage.getItem(TAB_KEY);
+    if (savedTab && $(`tab-${savedTab}`)) showTab(savedTab);
+
+    await loadAll();
+  }
+
+  boot();
+})();
