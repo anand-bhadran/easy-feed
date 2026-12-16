@@ -475,6 +475,32 @@
     });
   }
 
+  function browserMiniSvg(browserKey) {
+    const k = String(browserKey || '').toLowerCase();
+    if (k === 'firefox') {
+      return '<span class="browser-mini" title="Firefox"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12.2" cy="12.8" r="6.2" fill="#4F46E5"/><path d="M19.8 6.3c-1-.9-2.4-1.3-3.5-1.1.4-.9 1.2-1.8 2.4-2.2-2.2-.2-4 .9-4.9 2.3-.5-.2-1.1-.3-1.7-.3-1.1 0-2.1.3-2.9.8.9 0 1.9.4 2.4 1-.9.5-1.4 1.4-1.4 2.5 0 .7.2 1.3.7 1.8.8.8 1.6 1.2 1.3 2.5-.4 1.5-1.9 2.6-3.7 2.2-1.9-.4-3.1-2-2.9-4 .1-1 .6-2 1.4-2.6-.5-.7-.8-1.6-.6-2.7.2-.9.6-1.7 1.3-2.4-2.8 1-4.8 3.6-5.2 6.8-.6 4.7 2.6 9.1 7.3 10.1 4.9 1 9.8-2 11.1-6.9.7-2.7.1-5.6-1.3-7.6Z" fill="#FF8A00"/></svg></span>';
+    }
+    if (k === 'edge') {
+      return '<span class="browser-mini" title="Microsoft Edge"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#0078D4"/><circle cx="13" cy="13" r="4.2" fill="#50E6FF"/></svg></span>';
+    }
+    if (k === 'chrome') {
+      return '<span class="browser-mini" title="Google Chrome"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 7.2h9.34A10.5 10.5 0 0 0 3.17 6.31L7.84 14.4A4.8 4.8 0 0 1 12 7.2Z" fill="#EA4335"/><path d="M12 7.2h9.34A10.5 10.5 0 0 0 3.17 6.31L7.84 14.4A4.8 4.8 0 0 1 12 7.2Z" fill="#FBBC05" transform="rotate(120 12 12)"/><path d="M12 7.2h9.34A10.5 10.5 0 0 0 3.17 6.31L7.84 14.4A4.8 4.8 0 0 1 12 7.2Z" fill="#34A853" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="4.8" fill="#FFFFFF"/><circle cx="12" cy="12" r="3.7" fill="#4285F4"/></svg></span>';
+    }
+    return '';
+  }
+
+  function renderBrowserIcons(rows) {
+    const seen = new Set();
+    let html = '';
+    for (const r of rows || []) {
+      const b = String((r && r.browser) || '').trim().toLowerCase();
+      if (!b || seen.has(b)) continue;
+      seen.add(b);
+      html += browserMiniSvg(b);
+    }
+    return html;
+  }
+
   function drawUsers(signedInIds) {
     const unused = [];
     const active = [];
@@ -510,18 +536,22 @@
       div.className = 'item';
       const label = fullName(p) || p.email || '?';
       const initial = label.trim().charAt(0).toUpperCase();
-      const devCount = installStats.filter((s) => s.user_id === p.id).length;
+      const userInstalls = installStats.filter((s) => s.user_id === p.id);
+      const devCount = userInstalls.length;
+      const cityLabel = p.city || (userInstalls.find((s) => s.city) || {}).city || '';
+      const browserIconsHtml = renderBrowserIcons(userInstalls);
 
       div.innerHTML = `
         <div class="avatar">${esc(initial)}</div>
         <div class="item-body">
           <div class="item-title">
             <span>${esc(label)}</span>
+            ${browserIconsHtml}
             ${p.id === session.user.id ? '<span class="chip you">You</span>' : ''}
             ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">User</span>'}
             ${p.plan === 'premium' ? '<span class="chip premium">Premium</span>' : '<span class="chip">Free</span>'}
           </div>
-          <div class="muted">${esc(p.email || '')}${p.city ? ` · ${esc(p.city)}` : ''} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
+          <div class="muted">${esc(p.email || '')}${cityLabel ? ` · ${esc(cityLabel)}` : ''} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
           <div class="item-actions">
             <button type="button" data-edit>Edit</button>
             <button type="button" data-stats>Stats</button>
@@ -626,8 +656,12 @@
       div.innerHTML = `
         <div class="avatar">🧩</div>
         <div class="item-body">
-          <div class="item-title"><span>Browser install #${idx + 1}</span><span class="chip">Guest</span></div>
-          <div class="muted">${esc(g.version || '')} · last active ${day(g.updated_at)}</div>
+          <div class="item-title">
+            <span>Browser install #${idx + 1}</span>
+            ${browserMiniSvg(g.browser)}
+            <span class="chip">Guest</span>
+          </div>
+          <div class="muted">${esc(g.version || '')}${g.city ? ` · ${esc(g.city)}` : ''} · last active ${day(g.updated_at)}</div>
         </div>
       `;
       guestsBox.appendChild(div);

@@ -157,6 +157,13 @@ a.circle-btn {
   filter: saturate(1);
 }
 
+.browser-mini {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  opacity: 0.8;
+}
+
 .fb-shot-btn {
   display: inline-block;
   margin-top: 8px;
