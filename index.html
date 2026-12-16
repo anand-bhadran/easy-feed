@@ -169,9 +169,9 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-pref-left{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
 .demo-pref-left svg{color:var(--muted);flex:none}
 .demo-glare-target{position:relative}
-.demo-shell:not(.is-calm) .demo-glare-target::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background-image:var(--demo-glare);background-size:260% 100%;background-repeat:no-repeat;background-position:130% 0;animation:demoClutterGlare 2.4s cubic-bezier(.4,0,.2,1) infinite}
+.demo-shell:not(.is-calm) .demo-glare-target::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background-image:var(--demo-glare);background-size:260% 100%;background-repeat:no-repeat;background-position:130% 0;animation:demoClutterGlare 4.2s ease-in-out infinite}
 .demo-shell.is-calm .demo-glare-target::after{animation:none;opacity:0;display:none}
-@keyframes demoClutterGlare{0%{background-position:130% 0;opacity:0}12%{opacity:1}78%{background-position:-30% 0;opacity:1}90%,100%{background-position:-30% 0;opacity:0}}
+@keyframes demoClutterGlare{0%{background-position:130% 0;opacity:0}10%{opacity:1}85%{background-position:-30% 0;opacity:1}95%,100%{background-position:-30% 0;opacity:0}}
 .demo-feed{padding:12px;display:grid;grid-template-columns:32px minmax(0,1fr) 142px;gap:10px;background:var(--demo-feed);height:362px;overflow-y:auto;scrollbar-width:none;align-items:start;transition:background .3s ease}
 .demo-feed::-webkit-scrollbar{display:none}
 .demo-nav-rail{display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:2px;color:var(--muted)}
