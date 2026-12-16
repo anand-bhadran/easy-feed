@@ -102,14 +102,6 @@
 
       <p class="muted account-line" id="accountBar" hidden>
         <span id="adminWho"></span> ·
-        <a
-          id="sqlEditorLink"
-          class="link"
-          href="https://supabase.com/dashboard/project/bgdgtlwahrlemkofesjt/sql/new"
-          target="_blank"
-          rel="noopener"
-          title="Open Supabase SQL Editor"
-        >SQL Editor ↗</a> ·
         <button type="button" id="signOutBtn" class="link">Sign out</button>
       </p>
 
@@ -192,6 +184,13 @@
             </svg>
             System
           </button>
+          <button type="button" data-tab="sql" class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            SQL
+          </button>
         </nav>
 
         <!-- Feedback Tab -->
@@ -264,6 +263,28 @@
             </button>
           </div>
           <div id="sysNote" class="sys-note"></div>
+        </section>
+
+        <!-- SQL Editor Tab -->
+        <section id="tab-sql" hidden>
+          <div class="stats-head">
+            <strong>SQL Editor</strong>
+            <a id="sqlDashLink" class="link" href="https://supabase.com/dashboard/project/bgdgtlwahrlemkofesjt/sql/new" target="_blank" rel="noopener">Open in Supabase ↗</a>
+          </div>
+          <div class="sql-presets" id="sqlPresets">
+            <button type="button" class="sql-chip" data-sql="select id, email, first_name, last_name, city, role, seen_at from public.profiles order by seen_at desc limit 50;">Profiles</button>
+            <button type="button" class="sql-chip" data-sql="select install_id, version, browser, city, updated_at from public.install_stats order by updated_at desc limit 50;">Installs</button>
+            <button type="button" class="sql-chip" data-sql="select id, category, name, city, status, created_at from public.feedback order by created_at desc limit 50;">Feedback</button>
+            <button type="button" class="sql-chip" data-sql="alter table public.feedback add column if not exists city text not null default '' check (length(city) <= 80);">Add feedback city</button>
+          </div>
+          <textarea id="sqlInput" class="sql-editor-box" rows="6" spellcheck="false" placeholder="select * from public.profiles order by seen_at desc limit 20;"></textarea>
+          <div class="sql-actions">
+            <button type="button" id="sqlRunBtn" class="primary">Run query</button>
+            <button type="button" id="sqlCopyBtn">Copy SQL</button>
+            <button type="button" id="sqlSetupCopyBtn" class="link hidden">Copy RPC setup SQL</button>
+          </div>
+          <p id="sqlStatus" class="muted"></p>
+          <div id="sqlOutput" class="sql-output" hidden></div>
         </section>
       </div>
     </main>

@@ -344,9 +344,15 @@ button:disabled {
 /* Easy Nav icon-tile main tabs */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
   margin: 12px 0 14px;
+}
+
+@media (max-width: 440px) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .tab {
@@ -858,6 +864,90 @@ button:disabled {
   margin-top: 8px;
   padding: 12px 14px;
   border-radius: 14px;
+}
+
+/* SQL Editor */
+.sql-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sql-chip {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.sql-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.sql-editor-box {
+  width: 100%;
+  min-height: 128px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.sql-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sql-actions button:not(.link) {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+}
+
+.sql-output {
+  margin-top: 10px;
+  border: 1.5px solid var(--btn-edge);
+  border-radius: 12px;
+  background: var(--btn);
+  overflow: auto;
+  max-height: 280px;
+}
+
+.sql-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.sql-table th,
+.sql-table td {
+  padding: 6px 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--btn-edge);
+  vertical-align: top;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sql-table th {
+  position: sticky;
+  top: 0;
+  background: var(--field);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sql-table tr:last-child td {
+  border-bottom: 0;
+}
   border: 1.5px solid var(--btn-edge);
   background: var(--field);
   font-size: 0.85rem;

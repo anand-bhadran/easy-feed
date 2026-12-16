@@ -87,7 +87,7 @@
   const TAB_KEY = 'easyfeed:adminTab';
   function showTab(name) {
     document.querySelectorAll('#mainTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-    for (const t of ['feedback', 'users', 'stats', 'system']) {
+    for (const t of ['users', 'feedback', 'stats', 'system', 'sql']) {
       $(`tab-${t}`).hidden = t !== name;
     }
     localStorage.setItem(TAB_KEY, name);
@@ -95,7 +95,7 @@
   document.querySelectorAll('#mainTabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
   // Hold any top card (~0.45s) and drag to reorder; persisted in localStorage (same pattern as Easy Nav Admin).
-  const TAB_ORDER_KEY = 'easyfeed:adminTabOrderV2';
+  const TAB_ORDER_KEY = 'easyfeed:adminTabOrderV3';
   {
     const bar = $('mainTabs');
     if (bar) {
@@ -1020,8 +1020,140 @@
   const SQL_EDITOR_URL = supaMatch
     ? `https://supabase.com/dashboard/project/${supaMatch[1]}/sql/new`
     : 'https://supabase.com/dashboard';
-  if ($('sqlEditorLink')) {
-    $('sqlEditorLink').href = SQL_EDITOR_URL;
+  if ($('sqlDashLink')) {
+    $('sqlDashLink').href = SQL_EDITOR_URL;
+  }
+
+  // ── SQL Editor ──
+  const SQL_RPC_SETUP = `create or replace function public.admin_run_sql(p_sql text) returns jsonb
+  language plpgsql security definer set search_path = public as $$
+declare
+  cleaned text := regexp_replace(trim(coalesce(p_sql, '')), ';+\\s*$', '');
+  rows_json jsonb;
+  affected bigint := 0;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin access required';
+  end if;
+  if cleaned = '' then
+    return jsonb_build_object('ok', true, 'rows', '[]'::jsonb, 'rowCount', 0);
+  end if;
+  if cleaned ~* '^(select|with|show|explain)\\b' then
+    execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (%s) t', cleaned) into rows_json;
+    return jsonb_build_object('ok', true, 'rows', coalesce(rows_json, '[]'::jsonb), 'rowCount', jsonb_array_length(coalesce(rows_json, '[]'::jsonb)));
+  else
+    execute cleaned;
+    get diagnostics affected = row_count;
+    return jsonb_build_object('ok', true, 'rows', '[]'::jsonb, 'rowCount', affected, 'command', 'ok');
+  end if;
+end $$;
+revoke all on function public.admin_run_sql(text) from public, anon;
+grant execute on function public.admin_run_sql(text) to authenticated;`;
+
+  if ($('sqlPresets') && $('sqlInput')) {
+    $('sqlPresets').querySelectorAll('[data-sql]').forEach((btn) => {
+      btn.onclick = () => {
+        $('sqlInput').value = btn.dataset.sql || '';
+        $('sqlInput').focus();
+      };
+    });
+  }
+
+  if ($('sqlCopyBtn') && $('sqlInput')) {
+    $('sqlCopyBtn').onclick = async () => {
+      const text = $('sqlInput').value.trim();
+      if (!text) return toast('Enter SQL first', true);
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('SQL copied ✓');
+      } catch (_err) {
+        toast('Copy failed', true);
+      }
+    };
+  }
+
+  if ($('sqlSetupCopyBtn')) {
+    $('sqlSetupCopyBtn').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(SQL_RPC_SETUP);
+        toast('Setup SQL copied — paste & run in Supabase ↗');
+      } catch (_err) {
+        toast('Copy failed', true);
+      }
+    };
+  }
+
+  function renderSqlTable(rows) {
+    const out = $('sqlOutput');
+    if (!out) return;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      out.innerHTML = '';
+      out.hidden = true;
+      return;
+    }
+    const cols = [...new Set(rows.flatMap((r) => (r && typeof r === 'object' ? Object.keys(r) : [])))];
+    const thead = `<thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${rows
+      .map(
+        (r) =>
+          `<tr>${cols
+            .map((c) => {
+              const v = r && r[c] !== undefined && r[c] !== null ? (typeof r[c] === 'object' ? JSON.stringify(r[c]) : String(r[c])) : '';
+              return `<td title="${esc(v)}">${esc(v)}</td>`;
+            })
+            .join('')}</tr>`
+      )
+      .join('')}</tbody>`;
+    out.innerHTML = `<table class="sql-table">${thead}${tbody}</table>`;
+    out.hidden = false;
+  }
+
+  async function runSqlQuery() {
+    if (!$('sqlInput') || !$('sqlRunBtn') || !$('sqlStatus')) return;
+    const sql = $('sqlInput').value.trim();
+    if (!sql) {
+      $('sqlStatus').textContent = 'Enter a SQL query or pick a preset above.';
+      return;
+    }
+    $('sqlRunBtn').disabled = true;
+    $('sqlStatus').textContent = 'Running...';
+    if ($('sqlOutput')) $('sqlOutput').hidden = true;
+    try {
+      const res = await supa.rpc('admin_run_sql', { p_sql: sql });
+      if ($('sqlSetupCopyBtn')) $('sqlSetupCopyBtn').classList.add('hidden');
+      const rows = res && Array.isArray(res.rows) ? res.rows : [];
+      if (rows.length > 0) {
+        renderSqlTable(rows);
+        $('sqlStatus').textContent = `${rows.length} row${rows.length === 1 ? '' : 's'} returned.`;
+      } else if (res && res.command === 'ok') {
+        $('sqlStatus').textContent = `Executed cleanly (${res.rowCount || 0} row(s) affected).`;
+        await loadAll().catch(() => {});
+      } else {
+        $('sqlStatus').textContent = '0 rows returned.';
+      }
+    } catch (err) {
+      const msg = String((err && err.message) || 'Query failed.');
+      if (/admin_run_sql|function/i.test(msg)) {
+        if ($('sqlSetupCopyBtn')) $('sqlSetupCopyBtn').classList.remove('hidden');
+        $('sqlStatus').textContent = 'One-time setup needed: click "Copy RPC setup SQL", run it once in Supabase ↗, then run queries directly here.';
+      } else {
+        $('sqlStatus').textContent = msg;
+      }
+    } finally {
+      $('sqlRunBtn').disabled = false;
+    }
+  }
+
+  if ($('sqlRunBtn')) {
+    $('sqlRunBtn').onclick = runSqlQuery;
+  }
+  if ($('sqlInput')) {
+    $('sqlInput').addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runSqlQuery();
+      }
+    });
   }
 
   // ── System Architecture Notes ──
