@@ -89,11 +89,12 @@ h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.025em;margin-bottom:8px}
   display:flex;
   align-items:center;
   gap:12px;
-  padding:13px 15px;
+  padding:11px 14px;
   border-radius:14px;
   border:1px solid var(--line);
   background:var(--surface-2);
   cursor:pointer;
+  font-size:16px;
   font-weight:400;
   transition:border-color .18s ease,background .18s ease;
 }
@@ -101,7 +102,7 @@ h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.025em;margin-bottom:8px}
 .reason input{width:18px;height:18px;accent-color:var(--purple);flex:none;cursor:pointer}
 .reason:has(input:checked){border-color:var(--purple);background:rgba(108,92,231,.09)}
 
-.field-label{display:block;font-weight:700;margin-bottom:8px;font-size:15.5px}
+.field-label{display:block;font-weight:400;color:var(--muted);margin-bottom:8px;font-size:15.5px}
 textarea{
   width:100%;
   min-height:108px;
@@ -183,35 +184,34 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
 
 <div class="page">
   <main class="feedback-card">
-    <p class="eyebrow">We read every note</p>
     <h1>Sorry to see you go</h1>
-    <p class="sub">If you have 10 seconds, let us know why you removed Easy Feed so we can make it better.</p>
+    <p class="sub">What made you uninstall Easy Feed?</p>
 
     <form id="uninstallForm">
       <div class="reasons">
-        <label class="reason"><input type="checkbox" name="reason" value="Didn't hide posts, media, or ads properly"> Didn't hide posts, media, or ads properly</label>
-        <label class="reason"><input type="checkbox" name="reason" value="Hid something I wanted to see"> Hid something I wanted to see</label>
-        <label class="reason"><input type="checkbox" name="reason" value="Hard to turn on, configure, or find settings"> Hard to turn on, configure, or find settings</label>
-        <label class="reason"><input type="checkbox" name="reason" value="Supported sites or page layout looked off"> Supported sites or page layout looked off</label>
-        <label class="reason"><input type="checkbox" name="reason" value="Just testing it out / no longer needed"> Just testing it out / no longer needed</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Didn't hide posts or ads properly"> Didn't hide posts or ads properly</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Hid things I wanted to see"> Hid things I wanted to see</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Hard to turn on or use"> Hard to turn on or use</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Made pages look off"> Made pages look off</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Just trying it out"> Just trying it out</label>
       </div>
 
-      <label class="field-label" for="detailsBox">Anything else you'd like to share? (Optional)</label>
-      <textarea id="detailsBox" placeholder="Which site were you on, or what could be better?"></textarea>
+      <label class="field-label" for="detailsBox">Anything else? (Optional)</label>
+      <textarea id="detailsBox" placeholder="Tell us what we can fix or improve..."></textarea>
 
       <div class="actions">
-        <button class="btn btn-primary" type="submit">Send feedback by email</button>
-        <button class="btn btn-ghost" id="copyFeedbackBtn" type="button">Copy feedback</button>
+        <button class="btn btn-primary" type="submit">Send feedback</button>
+        <button class="btn btn-ghost" id="copyFeedbackBtn" type="button">Copy</button>
       </div>
       <div class="status" id="feedbackStatus" aria-live="polite"></div>
     </form>
 
     <div class="reinstall">
-      <span>Removed it by mistake or want to try the latest update?</span>
+      <span>Changed your mind?</span>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Chrome Web Store</a>
+        <a href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Add to Chrome</a>
         ·
-        <a href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Firefox Add-ons</a>
+        <a href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Add to Firefox</a>
       </div>
     </div>
   </main>
