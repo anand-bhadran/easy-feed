@@ -518,6 +518,11 @@ button:disabled {
   color: var(--muted);
 }
 
+.avatar.admin-avatar {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
 .avatar.guest-avatar .browser-mini {
   margin-left: 0;
 }

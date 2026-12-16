@@ -508,6 +508,10 @@
     );
   }
 
+  function adminCrownSvg() {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 17.5L2.5 7.5l5 3.8L12 5l4.5 6.3 5-3.8-1 10h-17z" fill="#F59E0B" stroke="#D97706" stroke-width="1.3" stroke-linejoin="round"/><rect x="4" y="18.8" width="16" height="2" rx="1" fill="#D97706"/></svg>';
+  }
+
   function renderBrowserIcons(rows) {
     const seen = new Set();
     let html = '';
@@ -559,9 +563,19 @@
       const devCount = userInstalls.length;
       const cityLabel = p.city || (userInstalls.find((s) => s.city) || {}).city || '';
       const browserIconsHtml = renderBrowserIcons(userInstalls);
+      const latestInstall = [...userInstalls]
+        .filter((s) => s && s.browser)
+        .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0];
+      const lastBrowserIcon = latestInstall ? browserMiniSvg(latestInstall.browser, 22) : '';
+      const avatarHtml =
+        p.role === 'admin'
+          ? `<div class="avatar admin-avatar" title="Admin">${adminCrownSvg()}</div>`
+          : lastBrowserIcon
+            ? `<div class="avatar guest-avatar">${lastBrowserIcon}</div>`
+            : `<div class="avatar">${esc(initial)}</div>`;
 
       div.innerHTML = `
-        <div class="avatar">${esc(initial)}</div>
+        ${avatarHtml}
         <div class="item-body">
           <div class="item-title">
             <span>${esc(label)}</span>
