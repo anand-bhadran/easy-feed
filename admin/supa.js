@@ -109,7 +109,7 @@
     async function sendCode(email) {
       await request('/auth/v1/otp', {
         method: 'POST',
-        body: { email: String(email || '').trim().toLowerCase(), create_user: false }
+        body: { email: String(email || '').trim().toLowerCase(), create_user: true }
       });
     }
 
