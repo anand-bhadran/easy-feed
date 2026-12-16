@@ -559,8 +559,8 @@
     );
 
     const adminsCount = active.filter((p) => p.role === 'admin').length;
-    const premiumCount = active.filter((p) => p.plan === 'premium').length;
-    $('usersSummary').textContent = `${active.length} active user${active.length === 1 ? '' : 's'} · ${adminsCount} admin${adminsCount === 1 ? '' : 's'} · ${premiumCount} premium`;
+    const signedCount = active.length - adminsCount;
+    $('usersSummary').textContent = `${active.length} active user${active.length === 1 ? '' : 's'} · ${adminsCount} admin${adminsCount === 1 ? '' : 's'} · ${signedCount} signed`;
     $('tabUsersCount').textContent = active.length ? String(active.length) : '';
 
     document.querySelector('#usSubtabs [data-us="active"] span').textContent = active.length ? String(active.length) : '';
@@ -599,8 +599,7 @@
             <span>${esc(label)}</span>
             ${browserIconsHtml}
             ${p.id === session.user.id ? '<span class="chip you">You</span>' : ''}
-            ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">User</span>'}
-            ${p.plan === 'premium' ? '<span class="chip premium">Premium</span>' : '<span class="chip">Free</span>'}
+            ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">Signed</span>'}
           </div>
           <div class="muted">${esc(p.email || '')}${cityLabel ? ` · ${esc(cityLabel)}` : ''} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
           <div class="item-actions">
