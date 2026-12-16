@@ -203,16 +203,16 @@
         <section id="tab-users" hidden>
           <div class="us-bar">
             <div class="chart-switch subtabs" id="usSubtabs">
-              <button type="button" data-us="active" class="on">Active <span></span></button>
+              <button type="button" data-us="guests" class="on">Guests <span></span></button>
+              <button type="button" data-us="active">Active <span></span></button>
               <button type="button" data-us="pending">Pending <span></span></button>
-              <button type="button" data-us="guests">Guests <span></span></button>
             </div>
             <button type="button" id="addUserOpen" class="primary add-user">+ Add user</button>
           </div>
           <p class="muted" id="usersSummary"></p>
-          <div id="us-active" class="list"></div>
+          <div id="us-guests" class="list"></div>
+          <div id="us-active" class="list" hidden></div>
           <div id="us-pending" class="list" hidden></div>
-          <div id="us-guests" class="list" hidden></div>
         </section>
 
         <!-- Stats Tab -->

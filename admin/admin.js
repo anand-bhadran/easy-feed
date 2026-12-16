@@ -22,7 +22,7 @@
   let feedbackRows = [];
   let installStats = [];
   let fbFilter = 'new';
-  let usersFilter = 'active';
+  let usersFilter = 'guests';
   let statsSpan = 1;
   let statsMetric = 'media';
   let statsUserId = null;
