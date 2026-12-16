@@ -932,9 +932,20 @@
     const browserLabel = (k) =>
       k === 'chrome' ? 'Chrome' : k === 'firefox' ? 'Firefox' : k === 'edge' ? 'Edge' : 'Other';
 
+    const siteFaviconHtml = (dom) => {
+      const clean = String(dom || '').trim().toLowerCase();
+      if (!clean) return '';
+      return `<img class="stats-site-ico" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(clean)}&sz=32" alt="" /><span class="stats-row-ico stats-site-fallback" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z"/></svg></span>`;
+    };
+
+    const signedInIconHtml =
+      '<span class="stats-row-ico is-signed" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>';
+    const guestIconHtml =
+      '<span class="stats-row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span>';
+
     const siteRows = [...siteCounts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .map(([dom, count]) => ({ label: formatSiteTitle(dom), sub: dom, count }));
+      .map(([dom, count]) => ({ label: formatSiteTitle(dom), sub: dom, count, iconHtml: siteFaviconHtml(dom) }));
 
     const browserRows = [...browserCounts.entries()]
       .sort((a, b) => b[1] - a[1])
@@ -949,8 +960,8 @@
       .map(([city, count]) => ({ label: city, count }));
 
     const installTypeRows = [
-      { label: 'Signed-in', count: accountCounts.signed },
-      { label: 'Guest', count: accountCounts.guest }
+      { label: 'Signed-in', count: accountCounts.signed, iconHtml: signedInIconHtml },
+      { label: 'Guest', count: accountCounts.guest, iconHtml: guestIconHtml }
     ].filter((r) => r.count > 0);
 
     const versionRows = [...versionCounts.entries()]
@@ -965,6 +976,20 @@
         renderBreakdownCard('Installs', installTypeRows, 'No install data yet'),
         renderBreakdownCard('Versions', versionRows, 'No version data yet')
       ].join('');
+
+      $('statsBreakdowns').querySelectorAll('img.stats-site-ico').forEach((img) => {
+        img.addEventListener(
+          'error',
+          () => {
+            img.hidden = true;
+            const fb = img.nextElementSibling;
+            if (fb && fb.classList.contains('stats-site-fallback')) {
+              fb.hidden = false;
+            }
+          },
+          { once: true }
+        );
+      });
     }
   }
 

@@ -794,6 +794,28 @@ button:disabled {
   background: var(--primary);
 }
 
+.stats-site-ico {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: contain;
+  flex: none;
+}
+
+.stats-row-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--muted);
+}
+
+.stats-row-ico.is-signed {
+  color: var(--primary);
+}
+
 /* System */
 .sys-grid {
   display: grid;
