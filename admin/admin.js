@@ -503,7 +503,7 @@
   function browserAvatarSvg(browserKey) {
     return (
       browserMiniSvg(browserKey, 22) ||
-      '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z"/></svg>'
+      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#2563EB"/><circle cx="10.2" cy="10.2" r="7.2" fill="#38BDF8" opacity="0.55"/><path d="M7.2 7c1.4-1 3.2-1.4 4.5-1 .8.2.5 1.3-.2 1.9-.7.6-.3 1.4.7 1.7.9.3 1.8.9 1.5 1.9-.3 1-1.4 1.5-2.1 2.4-.7.9-.3 2.3-1.2 3-.9.7-2.2-.1-2.8-1.2-.6-1.1-.4-2.6-1.4-3.7-1-1.1-.9-3.7 1-5Z" fill="#34D399"/><path d="M15.4 7.8c1.4.4 2.8 1.6 3.2 3 .3 1.2-.3 2.5-1.2 3.1-.8.6-1.8.2-2.2-.5-.4-.7 0-1.6-.5-2.4-.5-.8-1-1.6-.6-2.4.3-.6.7-.9 1.3-.8Z" fill="#34D399"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/></svg>'
     );
   }
 
