@@ -13,7 +13,7 @@
       href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=5" />
+    <link rel="stylesheet" href="admin.css?v=6" />
     <script>
       try {
         var _t = localStorage.getItem('easyfeed:adminTheme');
@@ -330,10 +330,21 @@
       <img id="shotModalImg" class="shot-modal-img" alt="Attached feedback screenshot" />
     </dialog>
 
+    <!-- Confirm Action Modal -->
+    <dialog id="confirmModal" class="pop">
+      <button type="button" class="pop-x" id="confirmClose" aria-label="Close">×</button>
+      <h3 class="sh-title" id="confirmTitle">Confirm</h3>
+      <p class="muted" id="confirmMsg"></p>
+      <div class="row" style="margin-top: 14px">
+        <button type="button" id="confirmCancelBtn">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="danger-solid">Remove user</button>
+      </div>
+    </dialog>
+
     <div id="toast" class="toast" hidden></div>
 
-    <script src="config.js?v=4"></script>
-    <script src="supa.js?v=4"></script>
-    <script src="admin.js?v=4"></script>
+    <script src="config.js?v=5"></script>
+    <script src="supa.js?v=5"></script>
+    <script src="admin.js?v=5"></script>
   </body>
 </html>

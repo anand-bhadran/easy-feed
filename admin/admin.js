@@ -44,30 +44,40 @@
     return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
 
-  function wireTwoStepDelete(btn, defaultLabel, confirmLabel, onConfirm) {
-    let armedUntil = 0;
-    let timer = null;
-    btn.onclick = async () => {
-      if (Date.now() > armedUntil) {
-        armedUntil = Date.now() + 4000;
-        btn.textContent = confirmLabel;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          if (Date.now() >= armedUntil) btn.textContent = defaultLabel;
-        }, 4100);
-        return;
-      }
-      clearTimeout(timer);
-      armedUntil = 0;
+  let confirmHandler = null;
+  if ($('confirmModal')) {
+    const closeConfirm = () => {
+      confirmHandler = null;
+      $('confirmModal').close();
+    };
+    $('confirmClose').onclick = closeConfirm;
+    $('confirmCancelBtn').onclick = closeConfirm;
+    $('confirmModal').onclick = (e) => {
+      if (e.target === $('confirmModal')) closeConfirm();
+    };
+    $('confirmOkBtn').onclick = async () => {
+      if (!confirmHandler) return;
+      const run = confirmHandler;
+      const btn = $('confirmOkBtn');
       btn.disabled = true;
       try {
-        await onConfirm();
+        await run();
+        closeConfirm();
       } catch (err) {
         toast((err && err.message) || 'Action failed', true);
       } finally {
         btn.disabled = false;
       }
     };
+  }
+
+  function openConfirmPopup({ title, message, confirmLabel = 'Remove' }, onConfirm) {
+    if (!$('confirmModal')) return;
+    $('confirmTitle').textContent = title;
+    $('confirmMsg').textContent = message;
+    $('confirmOkBtn').textContent = confirmLabel;
+    confirmHandler = onConfirm;
+    $('confirmModal').showModal();
   }
 
   function fullName(p) {
@@ -425,11 +435,21 @@
       };
       const rmUserBtn = div.querySelector('[data-rm-user]');
       if (rmUserBtn) {
-        wireTwoStepDelete(rmUserBtn, 'Remove', 'Click again to confirm', async () => {
-          const ok = await supa.rpc('admin_remove_user', { p_id: p.id });
-          toast(ok ? 'User removed' : 'Could not remove user (run latest 02_inbox_and_stats.sql)', !ok);
-          await loadAll();
-        });
+        rmUserBtn.onclick = () => {
+          const who = label && label !== p.email ? `${label} (${p.email})` : p.email || 'this user';
+          openConfirmPopup(
+            {
+              title: 'Remove user?',
+              message: `This will permanently remove ${who}, along with their profile and synced settings.`,
+              confirmLabel: 'Remove user'
+            },
+            async () => {
+              const ok = await supa.rpc('admin_remove_user', { p_id: p.id });
+              toast(ok ? 'User removed' : 'Could not remove user (run latest 02_inbox_and_stats.sql)', !ok);
+              await loadAll();
+            }
+          );
+        };
       }
       activeBox.appendChild(div);
     }
@@ -478,11 +498,20 @@
         </div>
       `;
       const rmBtn = div.querySelector('[data-rm]');
-      wireTwoStepDelete(rmBtn, 'Remove', 'Tap again to remove', async () => {
-        const ok = await supa.rpc('admin_remove_unused', { p_id: p.id });
-        toast(ok ? 'Removed' : 'Could not remove', !ok);
-        await loadAll();
-      });
+      rmBtn.onclick = () => {
+        openConfirmPopup(
+          {
+            title: 'Remove unused account?',
+            message: `This will permanently delete the unused account for ${p.email || 'this user'}.`,
+            confirmLabel: 'Remove account'
+          },
+          async () => {
+            const ok = await supa.rpc('admin_remove_unused', { p_id: p.id });
+            toast(ok ? 'Removed' : 'Could not remove', !ok);
+            await loadAll();
+          }
+        );
+      };
       pendingBox.appendChild(div);
     }
 

@@ -246,6 +246,17 @@ button.danger {
   color: var(--danger);
 }
 
+button.danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+button.danger-solid:hover {
+  filter: brightness(1.06);
+}
+
 button.link {
   min-height: 0;
   border: 0;
