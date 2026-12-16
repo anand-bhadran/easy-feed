@@ -2,29 +2,66 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>Easy Feed · Admin</title>
     <link rel="icon" href="./icon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="admin.css" />
+    <script>
+      try {
+        var _t = localStorage.getItem('easyfeed:adminTheme');
+        if (_t === 'dark' || (!_t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_e) {}
+    </script>
   </head>
-  <body>
-    <div class="wrap">
-      <header class="topbar">
-        <div class="brand">
-          <img src="./icon.png" alt="Easy Feed" class="brand-logo" />
-          <div>
-            <h1>Easy Feed · Admin</h1>
-            <div class="muted" id="adminSubtitle">Users, stats &amp; feedback dashboard</div>
-          </div>
-        </div>
-        <div id="accountBar" hidden class="account-bar">
-          <span class="muted" id="adminWho"></span>
-          <button type="button" id="signOutBtn" class="signout-btn">Sign out</button>
-        </div>
-      </header>
+  <body class="locked">
+    <main class="shell">
+      <h1 class="titlebar">
+        <img class="brand" src="./icon.png" alt="" />
+        <span class="title-text">Easy Feed Admin</span>
+        <button
+          class="circle-btn theme-btn"
+          id="themeBtn"
+          type="button"
+          title="Switch light/dark theme"
+          aria-label="Toggle theme"
+        ></button>
+        <button
+          class="circle-btn"
+          id="refreshBtn"
+          type="button"
+          title="Refresh data"
+          aria-label="Refresh"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+            <path d="M20 4v4.5h-4.5" />
+          </svg>
+        </button>
+        <a
+          class="app-link"
+          href="https://feed.easynavapp.com"
+          target="_blank"
+          rel="noopener"
+          title="Open Easy Feed website"
+        >Website ↗</a>
+      </h1>
 
-      <section id="setupCard" class="card setup-banner" hidden>
+      <p class="muted account-line" id="accountBar" hidden>
+        <span id="adminWho"></span> ·
+        <button type="button" id="signOutBtn" class="link">Sign out</button>
+      </p>
+
+      <section id="setupCard" class="sign-in-card setup-banner" hidden>
         <strong>Supabase not configured yet</strong>
         <p class="muted">
           Run <code>supabase/01_schema.sql</code> and <code>supabase/02_inbox_and_stats.sql</code> in
@@ -34,11 +71,29 @@
       </section>
 
       <!-- Admin Login -->
-      <section id="loginCard" class="card signin-box">
-        <h2>Admin sign in</h2>
+      <div id="loginCard" class="sign-in-card">
         <p class="muted">
-          Only admin accounts can sign in here. Use Google or an email login code.
+          Sign in with your admin email or Google account to manage feedback, users and stats.
         </p>
+        <input type="email" id="loginEmail" placeholder="Your admin email" autocomplete="email" />
+        <div class="row" style="margin-top: 8px">
+          <button type="button" id="loginSendBtn" class="primary">Send code</button>
+        </div>
+        <div id="loginCodeRow" hidden>
+          <input
+            type="text"
+            id="loginCode"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Code from the email"
+            autocomplete="one-time-code"
+            style="margin-top: 8px"
+          />
+          <div class="row" style="margin-top: 8px">
+            <button type="button" id="loginVerifyBtn" class="primary">Sign in</button>
+          </div>
+        </div>
+        <div class="sign-or"><span>or</span></div>
         <button type="button" id="loginGoogleBtn" class="google-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
@@ -48,64 +103,67 @@
           </svg>
           <span>Continue with Google</span>
         </button>
-        <div class="auth-or"><span>or use email code</span></div>
-        <div class="row" style="margin-top: 10px">
-          <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="email" />
-          <button type="button" id="loginSendBtn" class="primary" style="flex: 0 0 auto">
-            Send code
-          </button>
-        </div>
-        <div id="loginCodeRow" class="row" style="margin-top: 10px" hidden>
-          <input
-            type="text"
-            id="loginCode"
-            inputmode="numeric"
-            maxlength="8"
-            placeholder="6-digit code"
-            autocomplete="one-time-code"
-          />
-          <button type="button" id="loginVerifyBtn" class="primary" style="flex: 0 0 auto">
-            Sign in
-          </button>
-        </div>
-        <p id="loginMsg" class="muted" style="margin-top: 10px"></p>
-      </section>
+        <p id="loginMsg" class="muted"></p>
+      </div>
 
       <!-- Main Admin Workspace -->
       <div id="dashboard" hidden>
         <nav class="tabs" id="mainTabs">
-          <button type="button" data-tab="feedback" class="on">
+          <button type="button" data-tab="feedback" class="tab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
             Feedback <span id="tabFbCount"></span>
           </button>
-          <button type="button" data-tab="users">
+          <button type="button" data-tab="users" class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="8" r="4" />
+            </svg>
             Users <span id="tabUsersCount"></span>
           </button>
-          <button type="button" data-tab="stats">Stats</button>
-          <button type="button" data-tab="system">System</button>
+          <button type="button" data-tab="stats" class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
+            Stats
+          </button>
+          <button type="button" data-tab="system" class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 12 12 17 22 12" />
+              <polyline points="2 17 12 22 22 17" />
+            </svg>
+            System
+          </button>
         </nav>
 
         <!-- Feedback Tab -->
-        <section id="tab-feedback" class="card" style="margin-top: 12px">
-          <div class="toolbar">
-            <div class="switch-group subtabs" id="fbSubtabs">
+        <section id="tab-feedback">
+          <div class="us-bar">
+            <div class="chart-switch subtabs" id="fbSubtabs">
               <button type="button" data-fb="new" class="on">New <span></span></button>
               <button type="button" data-fb="done">Done <span></span></button>
               <button type="button" data-fb="archive">Archive <span></span></button>
             </div>
-            <button type="button" id="fbAddOpen" class="primary">+ Add feedback</button>
+            <button type="button" id="fbAddOpen" class="primary add-user">+ Add feedback</button>
           </div>
           <div id="fbList" class="list"></div>
         </section>
 
         <!-- Users Tab -->
-        <section id="tab-users" class="card" style="margin-top: 12px" hidden>
-          <div class="toolbar">
-            <div class="switch-group subtabs" id="usSubtabs">
+        <section id="tab-users" hidden>
+          <div class="us-bar">
+            <div class="chart-switch subtabs" id="usSubtabs">
               <button type="button" data-us="active" class="on">Active <span></span></button>
               <button type="button" data-us="pending">Pending <span></span></button>
               <button type="button" data-us="guests">Guests <span></span></button>
             </div>
-            <button type="button" id="addUserOpen" class="primary">+ Add user</button>
+            <button type="button" id="addUserOpen" class="primary add-user">+ Add user</button>
           </div>
           <p class="muted" id="usersSummary"></p>
           <div id="us-active" class="list"></div>
@@ -114,38 +172,36 @@
         </section>
 
         <!-- Stats Tab -->
-        <section id="tab-stats" class="card" style="margin-top: 12px" hidden>
-          <div class="toolbar">
+        <section id="tab-stats" hidden>
+          <div class="stats-head">
             <strong id="statsHeading">Stats for everyone</strong>
-            <div class="switch-group" id="statsSpan">
-              <button type="button" data-m="1" class="on">Monthly</button>
-              <button type="button" data-m="6">6 months</button>
-              <button type="button" data-m="12">Yearly</button>
-            </div>
+            <button type="button" id="statsResetUserBtn" class="link" hidden>Back to all users</button>
+          </div>
+          <div class="chart-switch" id="statsSpan">
+            <button type="button" data-m="1" class="on">Monthly</button>
+            <button type="button" data-m="6">6 months</button>
+            <button type="button" data-m="12">Yearly</button>
           </div>
           <div id="statsKpis" class="kpi-grid"></div>
-          <div class="toolbar" style="margin-top: 10px">
-            <div class="switch-group" id="statsMetric">
-              <button type="button" data-k="media" class="on">Media faded</button>
-              <button type="button" data-k="ads">Ads hidden</button>
-              <button type="button" data-k="installs">Active installs</button>
-            </div>
-            <button type="button" id="statsResetUserBtn" hidden>Back to all users</button>
+          <div class="chart-switch" id="statsMetric">
+            <button type="button" data-k="media" class="on">Media faded</button>
+            <button type="button" data-k="ads">Ads hidden</button>
+            <button type="button" data-k="installs">Active installs</button>
           </div>
           <div id="statsChart" class="bars"></div>
         </section>
 
         <!-- System Tab -->
-        <section id="tab-system" class="card" style="margin-top: 12px" hidden>
+        <section id="tab-system" hidden>
           <p class="muted">How Easy Feed fits together. Click any card for details.</p>
           <div class="sys-grid" id="sysGrid">
             <button type="button" class="sys-box on" data-sys="extension">
-              <b>🧩 Chrome Extension</b>
+              <b>🧩 Extension (MV3)</b>
               <span class="muted">Fades feed media, hides ads, syncs settings</span>
             </button>
             <button type="button" class="sys-box" data-sys="auth">
               <b>🔑 Supabase Auth</b>
-              <span class="muted">Passwordless 6-digit email OTP sign-in</span>
+              <span class="muted">Google Sign-In &amp; 6-digit email OTP</span>
             </button>
             <button type="button" class="sys-box" data-sys="db">
               <b>🗄️ PostgreSQL DB</b>
@@ -159,12 +215,12 @@
           <div id="sysNote" class="sys-note"></div>
         </section>
       </div>
-    </div>
+    </main>
 
     <!-- Add User Modal -->
     <dialog id="addUserModal" class="pop">
-      <button type="button" class="pop-x" id="addUserClose">×</button>
-      <h3>Add user</h3>
+      <button type="button" class="pop-x" id="addUserClose" aria-label="Close">×</button>
+      <h3 class="sh-title">Add new user</h3>
       <p class="muted">Pre-assign role and plan before their first sign-in.</p>
       <label class="field-lbl">Email</label>
       <input type="email" id="invEmail" placeholder="user@example.com" />
@@ -179,12 +235,12 @@
         </div>
       </div>
       <label class="field-lbl">Role</label>
-      <div class="switch-group" id="invRole">
+      <div class="chart-switch switch-group" id="invRole">
         <button type="button" data-v="user" class="on">User</button>
         <button type="button" data-v="admin">Admin</button>
       </div>
       <label class="field-lbl">Plan (future-ready)</label>
-      <div class="switch-group" id="invPlan">
+      <div class="chart-switch switch-group" id="invPlan">
         <button type="button" data-v="free" class="on">Free</button>
         <button type="button" data-v="premium">Premium</button>
       </div>
@@ -195,8 +251,8 @@
 
     <!-- Edit User Modal -->
     <dialog id="editUserModal" class="pop">
-      <button type="button" class="pop-x" id="editUserClose">×</button>
-      <h3>Edit user</h3>
+      <button type="button" class="pop-x" id="editUserClose" aria-label="Close">×</button>
+      <h3 class="sh-title">Edit user</h3>
       <p class="muted" id="euEmail"></p>
       <div class="row">
         <div>
@@ -209,12 +265,12 @@
         </div>
       </div>
       <label class="field-lbl">Role</label>
-      <div class="switch-group" id="euRole">
+      <div class="chart-switch switch-group" id="euRole">
         <button type="button" data-v="user">User</button>
         <button type="button" data-v="admin">Admin</button>
       </div>
       <label class="field-lbl">Plan</label>
-      <div class="switch-group" id="euPlan">
+      <div class="chart-switch switch-group" id="euPlan">
         <button type="button" data-v="free">Free</button>
         <button type="button" data-v="premium">Premium</button>
       </div>
@@ -225,8 +281,8 @@
 
     <!-- Add Admin Feedback Modal -->
     <dialog id="fbAddModal" class="pop">
-      <button type="button" class="pop-x" id="fbAddClose">×</button>
-      <h3>Add admin note / feedback</h3>
+      <button type="button" class="pop-x" id="fbAddClose" aria-label="Close">×</button>
+      <h3 class="sh-title">Add admin note / feedback</h3>
       <label class="field-lbl">Category</label>
       <select id="fbAddCat">
         <option value="bug">Bug</option>
