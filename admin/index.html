@@ -268,14 +268,14 @@
         <!-- SQL Editor Tab -->
         <section id="tab-sql" hidden>
           <div class="stats-head">
-            <strong>SQL Editor</strong>
+            <strong>SQL Editor <small class="muted" style="font-weight:500">(Read-only)</small></strong>
             <a id="sqlDashLink" class="link" href="https://supabase.com/dashboard/project/bgdgtlwahrlemkofesjt/sql/new" target="_blank" rel="noopener">Open in Supabase ↗</a>
           </div>
           <div class="sql-presets" id="sqlPresets">
             <button type="button" class="sql-chip" data-sql="select id, email, first_name, last_name, city, role, seen_at from public.profiles order by seen_at desc limit 50;">Profiles</button>
             <button type="button" class="sql-chip" data-sql="select install_id, version, browser, city, updated_at from public.install_stats order by updated_at desc limit 50;">Installs</button>
+            <button type="button" class="sql-chip" data-sql="select install_id, version, browser, city, updated_at from public.install_stats where user_id is null order by updated_at desc limit 50;">Guests</button>
             <button type="button" class="sql-chip" data-sql="select id, category, name, city, status, created_at from public.feedback order by created_at desc limit 50;">Feedback</button>
-            <button type="button" class="sql-chip" data-sql="alter table public.feedback add column if not exists city text not null default '' check (length(city) <= 80);">Add feedback city</button>
           </div>
           <textarea id="sqlInput" class="sql-editor-box" rows="6" spellcheck="false" placeholder="select * from public.profiles order by seen_at desc limit 20;"></textarea>
           <div class="sql-actions">

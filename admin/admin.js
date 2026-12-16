@@ -1024,13 +1024,12 @@
     $('sqlDashLink').href = SQL_EDITOR_URL;
   }
 
-  // ── SQL Editor ──
+  // ── SQL Editor (Read-only) ──
   const SQL_RPC_SETUP = `create or replace function public.admin_run_sql(p_sql text) returns jsonb
-  language plpgsql security definer set search_path = public as $$
+  language plpgsql stable security definer set search_path = public as $$
 declare
   cleaned text := regexp_replace(trim(coalesce(p_sql, '')), ';+\\s*$', '');
   rows_json jsonb;
-  affected bigint := 0;
 begin
   if not public.is_admin() then
     raise exception 'Admin access required';
@@ -1038,17 +1037,35 @@ begin
   if cleaned = '' then
     return jsonb_build_object('ok', true, 'rows', '[]'::jsonb, 'rowCount', 0);
   end if;
-  if cleaned ~* '^(select|with|show|explain)\\b' then
-    execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (%s) t', cleaned) into rows_json;
-    return jsonb_build_object('ok', true, 'rows', coalesce(rows_json, '[]'::jsonb), 'rowCount', jsonb_array_length(coalesce(rows_json, '[]'::jsonb)));
-  else
-    execute cleaned;
-    get diagnostics affected = row_count;
-    return jsonb_build_object('ok', true, 'rows', '[]'::jsonb, 'rowCount', affected, 'command', 'ok');
+  if cleaned ~ '(--|/\\*|;)' then
+    raise exception 'Only a single clean SELECT query is allowed';
   end if;
+  if cleaned !~* '^(select|with)\\m' then
+    raise exception 'Read-only editor: only SELECT or WITH queries are allowed';
+  end if;
+  if cleaned ~* '\\m(insert|update|delete|drop|truncate|alter|create|grant|revoke|replace|copy|call|do|execute|vacuum|lock|set|reset|into)\\m' then
+    raise exception 'Blocked risky keyword in read-only SQL editor';
+  end if;
+  execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (%s) t', cleaned) into rows_json;
+  return jsonb_build_object('ok', true, 'rows', coalesce(rows_json, '[]'::jsonb), 'rowCount', jsonb_array_length(coalesce(rows_json, '[]'::jsonb)));
 end $$;
 revoke all on function public.admin_run_sql(text) from public, anon;
 grant execute on function public.admin_run_sql(text) to authenticated;`;
+
+  function validateReadOnlySql(raw) {
+    const cleaned = String(raw || '').trim().replace(/;+\s*$/, '');
+    if (!cleaned) return { ok: false, error: 'Enter a SELECT query or pick a preset above.' };
+    if (/(--|\/\*|;)/.test(cleaned)) {
+      return { ok: false, error: 'Blocked: only a single SELECT query (no multiple statements or comments) is allowed.' };
+    }
+    if (!/^(select|with)\b/i.test(cleaned)) {
+      return { ok: false, error: 'Read-only mode: only SELECT or WITH queries run here. Use Open in Supabase ↗ for edits or schema changes.' };
+    }
+    if (/\b(insert|update|delete|drop|truncate|alter|create|grant|revoke|replace|copy|call|do|execute|vacuum|lock|set|reset|into)\b/i.test(cleaned)) {
+      return { ok: false, error: 'Blocked risky keyword: write or schema changes must be run in Supabase Dashboard ↗.' };
+    }
+    return { ok: true, cleaned };
+  }
 
   if ($('sqlPresets') && $('sqlInput')) {
     $('sqlPresets').querySelectorAll('[data-sql]').forEach((btn) => {
@@ -1110,24 +1127,22 @@ grant execute on function public.admin_run_sql(text) to authenticated;`;
 
   async function runSqlQuery() {
     if (!$('sqlInput') || !$('sqlRunBtn') || !$('sqlStatus')) return;
-    const sql = $('sqlInput').value.trim();
-    if (!sql) {
-      $('sqlStatus').textContent = 'Enter a SQL query or pick a preset above.';
+    const check = validateReadOnlySql($('sqlInput').value);
+    if (!check.ok) {
+      if ($('sqlOutput')) $('sqlOutput').hidden = true;
+      $('sqlStatus').textContent = check.error;
       return;
     }
     $('sqlRunBtn').disabled = true;
     $('sqlStatus').textContent = 'Running...';
     if ($('sqlOutput')) $('sqlOutput').hidden = true;
     try {
-      const res = await supa.rpc('admin_run_sql', { p_sql: sql });
+      const res = await supa.rpc('admin_run_sql', { p_sql: check.cleaned });
       if ($('sqlSetupCopyBtn')) $('sqlSetupCopyBtn').classList.add('hidden');
       const rows = res && Array.isArray(res.rows) ? res.rows : [];
       if (rows.length > 0) {
         renderSqlTable(rows);
         $('sqlStatus').textContent = `${rows.length} row${rows.length === 1 ? '' : 's'} returned.`;
-      } else if (res && res.command === 'ok') {
-        $('sqlStatus').textContent = `Executed cleanly (${res.rowCount || 0} row(s) affected).`;
-        await loadAll().catch(() => {});
       } else {
         $('sqlStatus').textContent = '0 rows returned.';
       }
