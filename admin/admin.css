@@ -608,6 +608,10 @@ button:disabled {
   margin-bottom: 6px;
 }
 
+.stats-subhead {
+  margin-top: 16px;
+}
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
