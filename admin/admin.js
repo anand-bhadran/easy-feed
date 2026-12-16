@@ -95,7 +95,7 @@
   document.querySelectorAll('#mainTabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
   // Hold any top card (~0.45s) and drag to reorder; persisted in localStorage (same pattern as Easy Nav Admin).
-  const TAB_ORDER_KEY = 'easyfeed:adminTabOrder';
+  const TAB_ORDER_KEY = 'easyfeed:adminTabOrderV2';
   {
     const bar = $('mainTabs');
     if (bar) {
@@ -1017,18 +1017,30 @@
     }
   }
 
+  const supaMatch = String(cfg.url || '').match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  const SQL_EDITOR_URL = supaMatch
+    ? `https://supabase.com/dashboard/project/${supaMatch[1]}/sql/new`
+    : 'https://supabase.com/dashboard';
+  if ($('sqlEditorLink')) {
+    $('sqlEditorLink').href = SQL_EDITOR_URL;
+  }
+
   // ── System Architecture Notes ──
   const SYS_NOTES = {
     extension: ['Chrome Extension (MV3)', 'Fades feed media in-place, hides ads, stores preferences in chrome.storage.sync, and syncs to Supabase when signed in.'],
-    auth: ['Supabase Auth', 'Passwordless 6-digit email OTP codes. Separate session keys keep admin login isolated from regular extension accounts.'],
+    auth: ['Supabase Auth', 'Passwordless 6-digit email OTP codes and Google Sign-In. Separate session keys keep admin login isolated from regular extension accounts.'],
     db: ['PostgreSQL + RLS', 'Tables: profiles (user/admin role & free/premium plan), invites, user_data, feedback, and install_stats protected by Row-Level Security.'],
-    local: ['Privacy Boundary', 'Browsing history, page URLs, and feed text never leave Chrome. Only aggregate monthly faded/ad counts and voluntary feedback go to Supabase.']
+    local: ['Privacy Boundary', 'Browsing history, full page URLs, and feed text never leave the browser. Only enabled site domains, browser/city summary, and voluntary feedback go to Supabase.']
   };
 
   function showSysNote(key) {
     document.querySelectorAll('#sysGrid .sys-box').forEach((b) => b.classList.toggle('on', b.dataset.sys === key));
     const [title, desc] = SYS_NOTES[key];
-    $('sysNote').innerHTML = `<b>${esc(title)}</b><p class="muted" style="margin:4px 0 0">${esc(desc)}</p>`;
+    const extraLink =
+      key === 'db'
+        ? `<p style="margin:8px 0 0"><a class="link" href="${esc(SQL_EDITOR_URL)}" target="_blank" rel="noopener">Open Supabase SQL Editor ↗</a></p>`
+        : '';
+    $('sysNote').innerHTML = `<b>${esc(title)}</b><p class="muted" style="margin:4px 0 0">${esc(desc)}</p>${extraLink}`;
   }
   document.querySelectorAll('#sysGrid .sys-box').forEach((b) => (b.onclick = () => showSysNote(b.dataset.sys)));
   showSysNote('extension');
@@ -1094,7 +1106,7 @@
     $('adminWho').textContent = me.email || session.user.email || '';
 
     const savedTab = localStorage.getItem(TAB_KEY);
-    if (savedTab && $(`tab-${savedTab}`)) showTab(savedTab);
+    showTab(savedTab && $(`tab-${savedTab}`) ? savedTab : 'users');
 
     await loadAll();
   }

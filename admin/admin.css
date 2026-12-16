@@ -276,14 +276,17 @@ button.danger-solid:hover {
   filter: brightness(1.06);
 }
 
-button.link {
+button.link,
+a.link {
   min-height: 0;
   border: 0;
   background: none;
   padding: 0;
   color: var(--primary);
   font-size: 0.84rem;
+  font-weight: 600;
   text-decoration: underline;
+  cursor: pointer;
 }
 
 button:disabled {
