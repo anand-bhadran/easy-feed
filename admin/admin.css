@@ -147,13 +147,13 @@ a.circle-btn {
 }
 
 .store-btn svg {
-  opacity: 0.45;
-  filter: saturate(0.6);
+  opacity: 0.72;
+  filter: saturate(0.88);
   transition: opacity 0.15s ease, filter 0.15s ease;
 }
 
 .store-btn:hover svg {
-  opacity: 0.92;
+  opacity: 1;
   filter: saturate(1);
 }
 
@@ -161,7 +161,8 @@ a.circle-btn {
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  opacity: 0.8;
+  margin-left: 2px;
+  opacity: 1;
 }
 
 .fb-shot-btn {
