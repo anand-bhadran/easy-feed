@@ -146,6 +146,17 @@ a.circle-btn {
   text-decoration: none;
 }
 
+.store-btn svg {
+  opacity: 0.45;
+  filter: saturate(0.6);
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+.store-btn:hover svg {
+  opacity: 0.92;
+  filter: saturate(1);
+}
+
 .fb-shot-btn {
   display: inline-block;
   margin-top: 8px;
@@ -342,6 +353,15 @@ button:disabled {
   color: var(--ink);
   -webkit-user-select: none;
   user-select: none;
+  touch-action: pan-y;
+}
+
+.tab.lifted {
+  z-index: 10;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  cursor: grabbing;
 }
 
 .tab svg {

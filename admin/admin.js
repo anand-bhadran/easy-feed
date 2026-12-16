@@ -95,6 +95,109 @@
   }
   document.querySelectorAll('#mainTabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
+  // Hold any top card (~0.45s) and drag to reorder; persisted in localStorage (same pattern as Easy Nav Admin).
+  const TAB_ORDER_KEY = 'easyfeed:adminTabOrder';
+  {
+    const bar = $('mainTabs');
+    if (bar) {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem(TAB_ORDER_KEY)) || [];
+      } catch (_err) {
+        saved = [];
+      }
+      const known = [...bar.children];
+      for (const id of saved) {
+        const b = known.find((x) => x.dataset.tab === id);
+        if (b) bar.append(b);
+      }
+      for (const b of known) {
+        if (!saved.includes(b.dataset.tab)) bar.append(b);
+      }
+
+      const HOLD_MS = 450;
+      const SLOP = 8;
+      let lifted = null;
+      let timer = 0;
+      let start = null;
+      let from = null;
+      let justDragged = false;
+
+      const follow = (x, y) => {
+        if (!lifted) return;
+        lifted.style.transform = `translate(${x - start.x - (lifted.offsetLeft - from.left)}px, ${y - start.y - (lifted.offsetTop - from.top)}px) scale(1.04)`;
+      };
+
+      const stop = () => {
+        clearTimeout(timer);
+        timer = 0;
+        if (lifted) {
+          lifted.classList.remove('lifted');
+          lifted.style.removeProperty('transform');
+        }
+        lifted = null;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+      };
+
+      const move = (e) => {
+        if (!lifted) {
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > SLOP) stop();
+          return;
+        }
+        follow(e.clientX, e.clientY);
+        const over = document
+          .elementsFromPoint(e.clientX, e.clientY)
+          .map((el) => el.closest && el.closest('.tab'))
+          .find((t) => t && t !== lifted && t.parentNode === bar);
+        if (!over) return;
+        const all = [...bar.children];
+        bar.insertBefore(lifted, all.indexOf(lifted) < all.indexOf(over) ? over.nextSibling : over);
+        follow(e.clientX, e.clientY);
+      };
+
+      const up = () => {
+        if (lifted) {
+          localStorage.setItem(TAB_ORDER_KEY, JSON.stringify([...bar.children].map((b) => b.dataset.tab)));
+          justDragged = true;
+          setTimeout(() => {
+            justDragged = false;
+          }, 80);
+        }
+        stop();
+      };
+
+      document.addEventListener('touchmove', (e) => lifted && e.cancelable && e.preventDefault(), { passive: false });
+      bar.addEventListener('contextmenu', (e) => (lifted || timer) && e.preventDefault());
+      bar.addEventListener(
+        'click',
+        (e) => {
+          if (justDragged) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+      bar.addEventListener('pointerdown', (e) => {
+        const tab = e.target.closest('.tab');
+        if (!tab || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        start = { x: e.clientX, y: e.clientY };
+        from = { left: tab.offsetLeft, top: tab.offsetTop };
+        timer = setTimeout(() => {
+          lifted = tab;
+          tab.classList.add('lifted');
+          follow(start.x, start.y);
+          if (navigator.vibrate) navigator.vibrate(35);
+        }, HOLD_MS);
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+    }
+  }
+
   // ── Auth ──
   let pendingLoginEmail = '';
   if ($('loginGoogleBtn')) {
