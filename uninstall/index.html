@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Feed — Quick Uninstall Feedback</title>
+<meta name="description" content="Tell us why you uninstalled Easy Feed so we can improve it.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --ink:#fbf8f1;
+  --surface:#ffffff;
+  --surface-2:#f7f4ec;
+  --purple:#6c5ce7;
+  --purple-2:#4b3fa8;
+  --teal:#0a6b70;
+  --green:#2e8b57;
+  --text:#1b1b18;
+  --muted:#55534b;
+  --line:#ddd6c6;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --ink:#111317;
+  --surface:#181b21;
+  --surface-2:#20242c;
+  --purple:#9b8cff;
+  --purple-2:#bdaeff;
+  --teal:#2dd4bf;
+  --green:#4ade80;
+  --text:#d6d9df;
+  --muted:#9aa1ad;
+  --line:#2b303a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2{font-family:var(--display);font-weight:700;margin:0;line-height:1.15}
+a{color:var(--purple)}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--purple-2);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px;width:100%}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;backdrop-filter:blur(14px);background:rgba(251,248,241,.86);border-bottom:1px solid var(--line);transition:background .25s ease,border-color .25s ease}
+html[data-theme="dark"] .nav{background:rgba(17,19,23,.86)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+.navlinks{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.navlinks a:not(.btn){color:var(--muted);text-decoration:none;font-size:15px;font-weight:700}
+.navlinks a:not(.btn):hover{color:var(--text)}
+.navlinks a.btn-primary{color:#fff;text-decoration:none}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:transform .18s ease,border-color .2s ease}
+.theme-btn:hover{transform:translateY(-1px);border-color:var(--purple)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px;border:2px solid transparent;cursor:pointer;font-family:inherit;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.btn-primary{background:linear-gradient(100deg,#6c5ce7,#4b3fa8);color:#fff;box-shadow:0 10px 26px -12px rgba(108,92,231,.75)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{border-color:var(--purple);color:var(--purple);background:var(--surface)}
+.btn-ghost:hover{transform:translateY(-1px)}
+
+.page{padding:112px 24px 72px}
+main.feedback-card{
+  max-width:720px;
+  margin:0 auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:36px 34px;
+  box-shadow:0 20px 44px -28px rgba(27,27,24,.35);
+}
+.eyebrow{font-size:13.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--purple-2);margin:0 0 8px}
+h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.025em;margin-bottom:8px}
+.sub{color:var(--muted);margin:0 0 24px}
+
+.reasons{display:grid;gap:10px;margin:0 0 22px}
+.reason{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 15px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  cursor:pointer;
+  font-weight:600;
+  transition:border-color .18s ease,background .18s ease;
+}
+.reason:hover{border-color:var(--purple)}
+.reason input{width:18px;height:18px;accent-color:var(--purple);flex:none;cursor:pointer}
+.reason:has(input:checked){border-color:var(--purple);background:rgba(108,92,231,.09)}
+
+.field-label{display:block;font-weight:700;margin-bottom:8px;font-size:15.5px}
+textarea{
+  width:100%;
+  min-height:108px;
+  padding:13px 15px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--ink);
+  color:var(--text);
+  font:inherit;
+  resize:vertical;
+}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.status{margin-top:12px;min-height:22px;font-size:14.5px;color:var(--teal);font-weight:700}
+
+.reinstall{
+  margin-top:28px;
+  padding-top:22px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:15px;
+  color:var(--muted);
+}
+
+footer{border-top:1px solid var(--line);background:var(--surface);padding:30px 0;font-size:15px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--purple)}
+
+@media (max-width:620px){
+  .navlinks{display:contents}
+  .navlinks a:not(.btn){display:none}
+  .brand{margin-right:auto}
+  .nav .wrap{padding-top:10px;padding-bottom:10px;gap:8px}
+  .navlinks a.btn{flex:1 1 calc(50% - 4px);min-width:0;min-height:38px;padding:0 10px;font-size:13px;white-space:nowrap}
+  .page{padding:132px 16px 52px}
+  main.feedback-card{padding:24px 18px;border-radius:20px}
+}
+</style>
+<script>
+try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(_e){}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="efNavHill" x1="16" y1="45" x2="84" y2="68" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#0a6b70"/><stop offset="1" stop-color="#2e8b57"/>
+          </linearGradient>
+          <clipPath id="efNavClip"><rect x="6" y="10" width="84" height="84" rx="18"/></clipPath>
+        </defs>
+        <rect x="6" y="10" width="84" height="84" rx="18" fill="#ffffff" stroke="#dde9e6" stroke-width="1.5"/>
+        <g clip-path="url(#efNavClip)" stroke="#0a6b70" stroke-width="3.2" stroke-linecap="round" opacity="0.065">
+          <path d="M17 26H44M50 26H60"/><path d="M17 37H66"/><path d="M17 81H49M55 81H72"/>
+        </g>
+        <path d="M20 68Q48 43 76 65" fill="none" stroke="url(#efNavHill)" stroke-width="9.5" stroke-linecap="round"/>
+      </svg>
+      Easy Feed
+    </a>
+    <nav class="navlinks" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../privacy/index.html">Privacy</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark mode">
+        <svg id="themeMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg id="themeSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Add to Chrome</a>
+      <a class="btn btn-ghost" href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Add to Firefox</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+  <main class="feedback-card">
+    <p class="eyebrow">We read every note</p>
+    <h1>Sorry to see you go</h1>
+    <p class="sub">If you have 10 seconds, let us know why you removed Easy Feed so we can make it better.</p>
+
+    <form id="uninstallForm">
+      <div class="reasons">
+        <label class="reason"><input type="checkbox" name="reason" value="Didn't hide posts, media, or ads properly"> Didn't hide posts, media, or ads properly</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Hid something I wanted to see"> Hid something I wanted to see</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Hard to turn on, configure, or find settings"> Hard to turn on, configure, or find settings</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Supported sites or page layout looked off"> Supported sites or page layout looked off</label>
+        <label class="reason"><input type="checkbox" name="reason" value="Just testing it out / no longer needed"> Just testing it out / no longer needed</label>
+      </div>
+
+      <label class="field-label" for="detailsBox">Anything else you'd like to share? (Optional)</label>
+      <textarea id="detailsBox" placeholder="Which site were you on, or what could be better?"></textarea>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Send feedback by email</button>
+        <button class="btn btn-ghost" id="copyFeedbackBtn" type="button">Copy feedback</button>
+      </div>
+      <div class="status" id="feedbackStatus" aria-live="polite"></div>
+    </form>
+
+    <div class="reinstall">
+      <span>Removed it by mistake or want to try the latest update?</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Chrome Web Store</a>
+        ·
+        <a href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Firefox Add-ons</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span><strong style="color:var(--text)">Easy Feed</strong> — Calm over clutter. Social with purpose.</span>
+    <span><a href="../index.html">Home</a> · <a href="../privacy/index.html">Privacy</a> · © 2026</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var themeBtn = document.getElementById('themeToggle');
+  var moonIcon = document.getElementById('themeMoon');
+  var sunIcon = document.getElementById('themeSun');
+  function applySiteTheme(theme){
+    var dark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if(moonIcon) moonIcon.style.display = dark ? 'none' : '';
+    if(sunIcon) sunIcon.style.display = dark ? '' : 'none';
+  }
+  var themeQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('easyfeed_site_theme'); } catch(_e) {}
+  applySiteTheme(savedTheme || (themeQuery && themeQuery.matches ? 'dark' : 'light'));
+  if(themeBtn){
+    themeBtn.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applySiteTheme(next);
+      try { localStorage.setItem('easyfeed_site_theme', next); } catch(_e) {}
+    });
+  }
+
+  var form = document.getElementById('uninstallForm');
+  var detailsBox = document.getElementById('detailsBox');
+  var copyBtn = document.getElementById('copyFeedbackBtn');
+  var statusEl = document.getElementById('feedbackStatus');
+
+  function buildMessage(){
+    var picked = [];
+    document.querySelectorAll('input[name="reason"]:checked').forEach(function(cb){
+      picked.push('- ' + cb.value);
+    });
+    var note = (detailsBox.value || '').trim();
+    if(picked.length === 0 && !note) return '';
+    var lines = ['Easy Feed Uninstall Feedback:'];
+    if(picked.length) lines.push('', 'Reasons:', picked.join('\n'));
+    if(note) lines.push('', 'Notes:', note);
+    return lines.join('\n');
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var body = buildMessage() || 'Hi, here is my feedback on Easy Feed:\n';
+    var mailto = 'mailto:easynav.labs@gmail.com?subject=' + encodeURIComponent('Easy Feed — Uninstall Feedback') + '&body=' + encodeURIComponent(body);
+    window.location.href = mailto;
+    statusEl.textContent = 'Opening your email app — thank you for helping improve Easy Feed!';
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var body = buildMessage() || 'Easy Feed feedback: ';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(body).then(function(){
+        statusEl.textContent = 'Feedback copied! You can email it to easynav.labs@gmail.com.';
+      }).catch(function(){
+        statusEl.textContent = 'Could not copy automatically — please use Send feedback by email.';
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
