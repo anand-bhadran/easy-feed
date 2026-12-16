@@ -332,7 +332,7 @@
       const div = document.createElement('div');
       div.className = 'item';
       const authorProfile = r.user_id ? profiles.find((p) => p.id === r.user_id) : null;
-      const authorInstall = r.user_id ? installStats.find((s) => s.user_id === r.user_id && s.city) : null;
+      const authorInstall = r.user_id ? installStats.find((s) => s.user_id === r.user_id && getInstallCity(s)) : null;
       const displayName =
         r.name ||
         (authorProfile ? fullName(authorProfile) || authorProfile.email : '') ||
@@ -340,7 +340,7 @@
       const cityLabel =
         r.city ||
         (authorProfile && authorProfile.city) ||
-        (authorInstall && authorInstall.city) ||
+        (authorInstall ? getInstallCity(authorInstall) : '') ||
         '';
       const metaBits = [
         r.category || 'other',
@@ -511,11 +511,30 @@
     return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 17.5L2.5 7.5l5 3.8L12 5l4.5 6.3 5-3.8-1 10h-17z" fill="#F59E0B" stroke="#D97706" stroke-width="1.3" stroke-linejoin="round"/><rect x="4" y="18.8" width="16" height="2" rx="1" fill="#D97706"/></svg>';
   }
 
+  function getInstallFieldFromMonths(row, field) {
+    const monthsObj = row && row.months && typeof row.months === 'object' ? row.months : {};
+    for (const mk of Object.keys(monthsObj).sort().reverse()) {
+      const val = monthsObj[mk] && monthsObj[mk][field];
+      if (typeof val === 'string' && val.trim()) return val.trim();
+    }
+    return '';
+  }
+
+  function getInstallBrowser(row) {
+    const direct = row && typeof row.browser === 'string' ? row.browser.trim().toLowerCase() : '';
+    return direct || getInstallFieldFromMonths(row, 'browser').toLowerCase();
+  }
+
+  function getInstallCity(row) {
+    const direct = row && typeof row.city === 'string' ? row.city.trim() : '';
+    return direct || getInstallFieldFromMonths(row, 'city');
+  }
+
   function renderBrowserIcons(rows) {
     const seen = new Set();
     let html = '';
     for (const r of rows || []) {
-      const b = String((r && r.browser) || '').trim().toLowerCase();
+      const b = getInstallBrowser(r);
       if (!b || seen.has(b)) continue;
       seen.add(b);
       html += browserMiniSvg(b);
@@ -560,12 +579,12 @@
       const initial = label.trim().charAt(0).toUpperCase();
       const userInstalls = installStats.filter((s) => s.user_id === p.id);
       const devCount = userInstalls.length;
-      const cityLabel = p.city || (userInstalls.find((s) => s.city) || {}).city || '';
+      const cityLabel = p.city || (userInstalls.map(getInstallCity).find(Boolean) || '');
       const browserIconsHtml = renderBrowserIcons(userInstalls);
       const latestInstall = [...userInstalls]
-        .filter((s) => s && s.browser)
+        .filter((s) => Boolean(getInstallBrowser(s)))
         .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0];
-      const lastBrowserIcon = latestInstall ? browserMiniSvg(latestInstall.browser, 22) : '';
+      const lastBrowserIcon = latestInstall ? browserMiniSvg(getInstallBrowser(latestInstall), 22) : '';
       const avatarHtml =
         p.role === 'admin'
           ? `<div class="avatar admin-avatar" title="Admin">${adminCrownSvg()}</div>`
@@ -685,14 +704,15 @@
     guests.forEach((g, idx) => {
       const div = document.createElement('div');
       div.className = 'item';
+      const guestCity = getInstallCity(g);
       div.innerHTML = `
-        <div class="avatar guest-avatar">${browserAvatarSvg(g.browser)}</div>
+        <div class="avatar guest-avatar">${browserAvatarSvg(getInstallBrowser(g))}</div>
         <div class="item-body">
           <div class="item-title">
             <span>Browser install #${idx + 1}</span>
             <span class="chip">Guest</span>
           </div>
-          <div class="muted">${esc(g.version || '')}${g.city ? ` · ${esc(g.city)}` : ''} · last active ${day(g.updated_at)}</div>
+          <div class="muted">${esc(g.version || '')}${guestCity ? ` · ${esc(guestCity)}` : ''} · last active ${day(g.updated_at)}</div>
         </div>
       `;
       guestsBox.appendChild(div);
@@ -874,10 +894,10 @@
       const seg = getInstallSegment(s);
       accountCounts[seg] += 1;
 
-      const bKey = String(s.browser || '').trim().toLowerCase() || 'unknown';
+      const bKey = getInstallBrowser(s) || 'unknown';
       browserCounts.set(bKey, (browserCounts.get(bKey) || 0) + 1);
 
-      const city = String(s.city || '').trim();
+      const city = getInstallCity(s);
       if (city) {
         cityCounts.set(city, (cityCounts.get(city) || 0) + 1);
       }
@@ -901,7 +921,7 @@
       }
     }
 
-    const coveredUserIds = new Set(activeRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
+    const coveredUserIds = new Set(activeRows.filter((s) => getInstallCity(s) && s.user_id).map((s) => s.user_id));
     const profileScope = targetUser ? [targetUser] : profiles;
     for (const p of profileScope) {
       const seenMonth = p && p.seen_at ? String(p.seen_at).slice(0, 7) : '';
