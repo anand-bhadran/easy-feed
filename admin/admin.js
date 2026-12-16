@@ -24,7 +24,7 @@
   let fbFilter = 'new';
   let usersFilter = 'guests';
   let statsSpan = 1;
-  let statsMetric = 'media';
+  let statsMetric = 'all';
   let statsUserId = null;
 
   let toastTimer = null;
@@ -801,6 +801,50 @@
     drawStats();
   };
 
+  function formatSiteTitle(domain) {
+    const clean = String(domain || '').trim().toLowerCase().replace(/^www\./, '');
+    if (!clean) return 'Other';
+    if (clean === 'x.com' || clean === 'twitter.com') return 'X';
+    const base = clean.split('.')[0] || clean;
+    return base.charAt(0).toUpperCase() + base.slice(1);
+  }
+
+  function isInstallActiveInMonth(row, monthKey) {
+    return Boolean(
+      (row.months && row.months[monthKey]) ||
+        (row.updated_at && String(row.updated_at).slice(0, 7) === monthKey)
+    );
+  }
+
+  function getInstallSegment(row) {
+    return row.user_id || /\bsigned\b/i.test(row.version || '') ? 'signed' : 'guest';
+  }
+
+  function renderBreakdownCard(title, rows, emptyText) {
+    const total = rows.reduce((sum, r) => sum + r.count, 0) || 1;
+    const maxCount = Math.max(1, ...rows.map((r) => r.count));
+    const body = rows.length
+      ? rows
+          .slice(0, 8)
+          .map((r) => {
+            const widthPct = Math.max(8, Math.round((r.count / maxCount) * 100));
+            const sharePct = Math.round((r.count / total) * 100);
+            return `
+              <div class="sb-row">
+                <div class="sb-row-head">
+                  <span class="sb-label">${r.iconHtml || ''}<span>${esc(r.label)}</span>${r.sub ? `<small class="muted">${esc(r.sub)}</small>` : ''}</span>
+                  <span class="sb-val"><b>${r.count}</b><small>${sharePct}%</small></span>
+                </div>
+                <div class="sb-track"><span style="width:${widthPct}%"></span></div>
+              </div>
+            `;
+          })
+          .join('')
+      : `<p class="muted sb-empty">${esc(emptyText)}</p>`;
+
+    return `<div class="stats-card"><h4>${esc(title)}</h4>${body}</div>`;
+  }
+
   function drawStats() {
     const targetUser = statsUserId ? profiles.find((p) => p.id === statsUserId) : null;
     $('statsHeading').textContent = targetUser
@@ -823,27 +867,71 @@
     });
 
     const spanKeys = months.slice(-statsSpan).map((m) => m.key);
-    const sumKey = (keys, field) =>
-      list.reduce((acc, s) => acc + keys.reduce((t, k) => t + ((s.months && s.months[k] && s.months[k][field]) || 0), 0), 0);
-    const activeCount = (keys) =>
-      list.filter((s) => keys.some((k) => s.months && s.months[k] && (s.months[k].media || s.months[k].ads))).length;
+    const activeRows = list.filter((s) => spanKeys.some((k) => isInstallActiveInMonth(s, k)));
+    const breakdownRows = activeRows.length ? activeRows : list;
 
-    const totalMedia = sumKey(spanKeys, 'media');
-    const totalAds = sumKey(spanKeys, 'ads');
-    const activeInstalls = activeCount(spanKeys);
+    const countMonthInstalls = (key, seg) =>
+      list.filter(
+        (s) =>
+          isInstallActiveInMonth(s, key) &&
+          (seg === 'all' || getInstallSegment(s) === seg)
+      ).length;
+
+    const siteCounts = new Map();
+    const browserCounts = new Map();
+    const cityCounts = new Map();
+    const versionCounts = new Map();
+    const accountCounts = { signed: 0, guest: 0 };
+
+    for (const s of breakdownRows) {
+      const seg = getInstallSegment(s);
+      accountCounts[seg] += 1;
+
+      const bKey = String(s.browser || '').trim().toLowerCase() || 'unknown';
+      browserCounts.set(bKey, (browserCounts.get(bKey) || 0) + 1);
+
+      const city = String(s.city || '').trim();
+      if (city) {
+        cityCounts.set(city, (cityCounts.get(city) || 0) + 1);
+      }
+
+      const verMatch = String(s.version || '').match(/^([0-9]+(?:\.[0-9]+)*)/);
+      const verLabel = verMatch ? `v${verMatch[1]}` : 'Unknown';
+      versionCounts.set(verLabel, (versionCounts.get(verLabel) || 0) + 1);
+
+      const monthsObj = s.months && typeof s.months === 'object' ? s.months : {};
+      const candidateKeys = [...spanKeys].reverse().concat(Object.keys(monthsObj).sort().reverse());
+      let sites = [];
+      for (const mk of candidateKeys) {
+        if (monthsObj[mk] && Array.isArray(monthsObj[mk].sites) && monthsObj[mk].sites.length) {
+          sites = monthsObj[mk].sites;
+          break;
+        }
+      }
+      for (const dom of new Set(sites)) {
+        const cleanDom = String(dom || '').trim().toLowerCase();
+        if (cleanDom) siteCounts.set(cleanDom, (siteCounts.get(cleanDom) || 0) + 1);
+      }
+    }
+
+    const coveredUserIds = new Set(breakdownRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
+    const profileScope = targetUser ? [targetUser] : profiles;
+    for (const p of profileScope) {
+      if (p && p.city && !coveredUserIds.has(p.id)) {
+        cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
+      }
+    }
 
     $('statsKpis').innerHTML = [
-      [activeInstalls, 'Active installs'],
+      [activeRows.length, 'Active installs'],
       [list.length, 'Total installs'],
-      [totalMedia, 'Media items faded'],
-      [totalAds, 'Ads hidden']
+      [siteCounts.size, 'Sites enabled'],
+      [cityCounts.size, 'Locations']
     ]
       .map(([v, lbl]) => `<div class="kpi-card"><b>${v.toLocaleString()}</b><small>${lbl}</small></div>`)
       .join('');
 
-    const vals = months.map((m) =>
-      statsMetric === 'installs' ? activeCount([m.key]) : sumKey([m.key], statsMetric)
-    );
+    const vals = months.map((m) => countMonthInstalls(m.key, statsMetric));
     const maxVal = Math.max(1, ...vals);
 
     $('statsChart').innerHTML = months
@@ -852,6 +940,42 @@
         return `<div class="bar-col${i === barCount - 1 ? ' now' : ''}"><b>${vals[i]}</b><i style="height:${h}px"></i><span>${m.label}</span></div>`;
       })
       .join('');
+
+    const browserLabel = (k) =>
+      k === 'chrome' ? 'Chrome' : k === 'firefox' ? 'Firefox' : k === 'edge' ? 'Edge' : 'Other';
+
+    const siteRows = [...siteCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([dom, count]) => ({ label: formatSiteTitle(dom), sub: dom, count }));
+
+    const browserRows = [...browserCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, count]) => ({
+        label: browserLabel(k),
+        count,
+        iconHtml: browserMiniSvg(k, 15)
+      }));
+
+    const locationRows = [...cityCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([city, count]) => ({ label: city, count }));
+
+    const mixRows = [
+      { label: 'Signed-in', count: accountCounts.signed },
+      { label: 'Guest', count: accountCounts.guest },
+      ...[...versionCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([ver, count]) => ({ label: `Version ${ver}`, count }))
+    ].filter((r) => r.count > 0);
+
+    if ($('statsBreakdowns')) {
+      $('statsBreakdowns').innerHTML = [
+        renderBreakdownCard('Sites', siteRows, 'No site breakdown synced yet'),
+        renderBreakdownCard('Browsers', browserRows, 'No browser data yet'),
+        renderBreakdownCard('Locations', locationRows, 'No location data yet'),
+        renderBreakdownCard('Installs & Versions', mixRows, 'No install data yet')
+      ].join('');
+    }
   }
 
   // ── System Architecture Notes ──
