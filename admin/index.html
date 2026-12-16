@@ -13,7 +13,7 @@
       href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="admin.css?v=3" />
+    <link rel="stylesheet" href="admin.css?v=5" />
     <script>
       try {
         var _t = localStorage.getItem('easyfeed:adminTheme');
@@ -54,6 +54,33 @@
           rel="noopener"
           title="Open Easy Feed website"
         >Website ↗</a>
+        <a
+          class="circle-btn store-btn"
+          href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh"
+          target="_blank"
+          rel="noopener"
+          title="Easy Feed on Chrome Web Store"
+          aria-label="Easy Feed Chrome Web Store"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <circle cx="12" cy="12" r="3.8" />
+            <path d="M12 8.2h8.8M8.7 13.9 4.3 6.3M15.3 13.9l-4.4 7.6" />
+          </svg>
+        </a>
+        <a
+          class="circle-btn store-btn"
+          href="https://addons.mozilla.org/en-US/firefox/addon/easyfeed/"
+          target="_blank"
+          rel="noopener"
+          title="Easy Feed on Firefox Add-ons"
+          aria-label="Easy Feed Firefox Add-ons"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.8 6.4c.8 1.5 1.7 3.2 1.7 5.6a8.5 8.5 0 1 1-14-6.4c-.2 1.4.4 2.5 1.3 3.1.2-1.8 1.4-3.3 3.2-3.9-.6 1.2-.2 2.4.8 3.2" />
+            <circle cx="12.3" cy="13.2" r="4.1" />
+          </svg>
+        </a>
       </h1>
 
       <p class="muted account-line" id="accountBar" hidden>
@@ -297,10 +324,16 @@
       </div>
     </dialog>
 
+    <!-- Feedback Screenshot Modal -->
+    <dialog id="shotModal" class="pop shot-pop">
+      <button type="button" class="pop-x" id="shotModalClose" aria-label="Close">×</button>
+      <img id="shotModalImg" class="shot-modal-img" alt="Attached feedback screenshot" />
+    </dialog>
+
     <div id="toast" class="toast" hidden></div>
 
-    <script src="config.js?v=3"></script>
-    <script src="supa.js?v=3"></script>
-    <script src="admin.js?v=3"></script>
+    <script src="config.js?v=4"></script>
+    <script src="supa.js?v=4"></script>
+    <script src="admin.js?v=4"></script>
   </body>
 </html>

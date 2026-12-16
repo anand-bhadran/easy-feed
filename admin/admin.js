@@ -44,6 +44,32 @@
     return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
 
+  function wireTwoStepDelete(btn, defaultLabel, confirmLabel, onConfirm) {
+    let armedUntil = 0;
+    let timer = null;
+    btn.onclick = async () => {
+      if (Date.now() > armedUntil) {
+        armedUntil = Date.now() + 4000;
+        btn.textContent = confirmLabel;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (Date.now() >= armedUntil) btn.textContent = defaultLabel;
+        }, 4100);
+        return;
+      }
+      clearTimeout(timer);
+      armedUntil = 0;
+      btn.disabled = true;
+      try {
+        await onConfirm();
+      } catch (err) {
+        toast((err && err.message) || 'Action failed', true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  }
+
   function fullName(p) {
     return [p.first_name, p.last_name].map((x) => (x || '').trim()).filter(Boolean).join(' ');
   }
@@ -183,6 +209,13 @@
     const box = $('fbList');
     box.innerHTML = filtered.length ? '' : `<p class="muted">No ${fbFilter} feedback yet.</p>`;
 
+    if ($('shotModalClose') && $('shotModal')) {
+      $('shotModalClose').onclick = () => $('shotModal').close();
+      $('shotModal').onclick = (e) => {
+        if (e.target === $('shotModal')) $('shotModal').close();
+      };
+    }
+
     for (const r of filtered) {
       const div = document.createElement('div');
       div.className = 'item';
@@ -193,6 +226,10 @@
         r.name || 'Anonymous',
         day(r.created_at)
       ].filter(Boolean);
+      const validShot =
+        typeof r.screenshot === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(r.screenshot)
+          ? r.screenshot
+          : '';
 
       div.innerHTML = `
         <div class="avatar">${esc((r.name || 'A').charAt(0).toUpperCase())}</div>
@@ -204,6 +241,7 @@
           </div>
           <div class="muted">${esc(metaBits.join(' · '))}</div>
           <p class="item-text">${esc(r.text)}</p>
+          ${validShot ? `<button type="button" class="fb-shot-btn" data-shot title="View screenshot"><img src="${validShot}" alt="Feedback screenshot" /></button>` : ''}
           ${r.reply ? `<div class="reply-box">↩ Reply: ${esc(r.reply)} · ${day(r.reply_at)}</div>` : ''}
           <div class="item-actions">
             <button type="button" data-reply>Reply</button>
@@ -214,6 +252,14 @@
           </div>
         </div>
       `;
+
+      const shotBtn = div.querySelector('[data-shot]');
+      if (shotBtn && $('shotModal') && $('shotModalImg')) {
+        shotBtn.onclick = () => {
+          $('shotModalImg').src = validShot;
+          $('shotModal').showModal();
+        };
+      }
 
       div.querySelector('[data-reply]').onclick = async () => {
         const reply = prompt('Reply (user sees this in the extension Feedback tab):', r.reply || '');
@@ -362,10 +408,11 @@
             ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">User</span>'}
             ${p.plan === 'premium' ? '<span class="chip premium">Premium</span>' : '<span class="chip">Free</span>'}
           </div>
-          <div class="muted">${esc(p.email || '')} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
+          <div class="muted">${esc(p.email || '')}${p.city ? ` · ${esc(p.city)}` : ''} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
           <div class="item-actions">
             <button type="button" data-edit>Edit</button>
             <button type="button" data-stats>Stats</button>
+            ${p.id !== session.user.id ? '<button type="button" class="danger" data-rm-user>Remove</button>' : ''}
           </div>
         </div>
       `;
@@ -376,6 +423,14 @@
         showTab('stats');
         drawStats();
       };
+      const rmUserBtn = div.querySelector('[data-rm-user]');
+      if (rmUserBtn) {
+        wireTwoStepDelete(rmUserBtn, 'Remove', 'Click again to confirm', async () => {
+          const ok = await supa.rpc('admin_remove_user', { p_id: p.id });
+          toast(ok ? 'User removed' : 'Could not remove user (run latest 02_inbox_and_stats.sql)', !ok);
+          await loadAll();
+        });
+      }
       activeBox.appendChild(div);
     }
 
@@ -423,17 +478,11 @@
         </div>
       `;
       const rmBtn = div.querySelector('[data-rm]');
-      let armed = 0;
-      rmBtn.onclick = async () => {
-        if (Date.now() - armed > 4000) {
-          armed = Date.now();
-          rmBtn.textContent = 'Tap again to remove';
-          return;
-        }
+      wireTwoStepDelete(rmBtn, 'Remove', 'Tap again to remove', async () => {
         const ok = await supa.rpc('admin_remove_unused', { p_id: p.id });
         toast(ok ? 'Removed' : 'Could not remove', !ok);
         await loadAll();
-      };
+      });
       pendingBox.appendChild(div);
     }
 

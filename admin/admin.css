@@ -60,7 +60,7 @@ body {
 }
 
 body.locked .shell {
-  max-width: 460px;
+  max-width: 500px;
   margin-top: 7vh;
 }
 
@@ -89,6 +89,7 @@ h1.titlebar .brand {
 
 .title-text {
   min-width: 0;
+  white-space: nowrap;
 }
 
 .circle-btn {
@@ -139,6 +140,45 @@ h1.titlebar .brand {
 
 .app-link:hover {
   border-color: var(--primary);
+}
+
+a.circle-btn {
+  text-decoration: none;
+}
+
+.fb-shot-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 0;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--btn-edge);
+  background: var(--field);
+  overflow: hidden;
+}
+
+.fb-shot-btn:hover {
+  border-color: var(--primary);
+}
+
+.fb-shot-btn img {
+  display: block;
+  max-width: 200px;
+  max-height: 120px;
+  object-fit: cover;
+}
+
+dialog.shot-pop {
+  width: min(92vw, 760px);
+  padding: 14px;
+}
+
+.shot-modal-img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: 0 auto;
+  border-radius: 10px;
 }
 
 .muted {

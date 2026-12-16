@@ -115,6 +115,13 @@ textarea{
   resize:vertical;
 }
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.shot-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.shot-hint{color:var(--muted);font-size:14px}
+.shot-preview{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.shot-preview img{width:56px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.shot-preview span{flex:1;font-size:14px;color:var(--muted)}
+.shot-remove{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:2px 8px;cursor:pointer}
+.shot-remove:hover{color:var(--text)}
 .status{margin-top:12px;min-height:22px;font-size:14.5px;color:var(--teal);font-weight:700}
 
 .reinstall{
@@ -203,6 +210,17 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
       <label class="field-label" for="detailsBox">Anything else? (Optional)</label>
       <textarea id="detailsBox" placeholder="Tell us what we can fix or improve..."></textarea>
 
+      <div class="shot-row">
+        <input type="file" id="shotInput" accept="image/*" hidden>
+        <button class="btn btn-ghost" id="attachShotBtn" type="button" style="min-height:36px;padding:0 15px;font-size:13.5px">Attach screenshot</button>
+        <span class="shot-hint">or paste image (⌘V)</span>
+      </div>
+      <div class="shot-preview" id="shotPreview" hidden>
+        <img id="shotImg" alt="Attached screenshot">
+        <span id="shotMeta"></span>
+        <button class="shot-remove" id="shotRemoveBtn" type="button" aria-label="Remove screenshot" title="Remove screenshot">×</button>
+      </div>
+
       <div class="actions">
         <button class="btn btn-primary" type="submit">Send feedback</button>
         <button class="btn btn-ghost" id="copyFeedbackBtn" type="button">Copy</button>
@@ -257,6 +275,83 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
   var detailsBox = document.getElementById('detailsBox');
   var copyBtn = document.getElementById('copyFeedbackBtn');
   var statusEl = document.getElementById('feedbackStatus');
+  var shotInput = document.getElementById('shotInput');
+  var attachShotBtn = document.getElementById('attachShotBtn');
+  var shotPreview = document.getElementById('shotPreview');
+  var shotImg = document.getElementById('shotImg');
+  var shotMeta = document.getElementById('shotMeta');
+  var shotRemoveBtn = document.getElementById('shotRemoveBtn');
+  var attachedShot = '';
+
+  function setShot(dataUrl){
+    attachedShot = dataUrl || '';
+    if(!shotPreview) return;
+    if(attachedShot){
+      shotImg.src = attachedShot;
+      shotMeta.textContent = 'Screenshot attached (' + Math.max(1, Math.round((attachedShot.length * 0.75) / 1024)) + ' KB)';
+      shotPreview.hidden = false;
+    } else {
+      shotImg.removeAttribute('src');
+      shotMeta.textContent = '';
+      shotPreview.hidden = true;
+      if(shotInput) shotInput.value = '';
+    }
+  }
+
+  function compressShot(file, done){
+    if(!file || !file.type || file.type.indexOf('image/') !== 0){
+      statusEl.textContent = 'Please choose an image file (PNG, JPG, or WebP).';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function(){ statusEl.textContent = 'Could not read that image.'; };
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ statusEl.textContent = 'Invalid image file.'; };
+      img.onload = function(){
+        var maxDim = 1280;
+        var scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        var w = Math.max(1, Math.round((img.width || 1) * scale));
+        var h = Math.max(1, Math.round((img.height || 1) * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL('image/jpeg', 0.78);
+        if(out.length > 240000) out = canvas.toDataURL('image/jpeg', 0.56);
+        if(out.length > 255000){
+          statusEl.textContent = 'Screenshot is too large—try a smaller image.';
+          return;
+        }
+        done(out);
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  if(attachShotBtn && shotInput){
+    attachShotBtn.addEventListener('click', function(){ shotInput.click(); });
+    shotInput.addEventListener('change', function(){
+      var file = shotInput.files && shotInput.files[0];
+      if(!file) return;
+      statusEl.textContent = 'Preparing screenshot...';
+      compressShot(file, function(url){ setShot(url); statusEl.textContent = ''; });
+    });
+  }
+  if(shotRemoveBtn) shotRemoveBtn.addEventListener('click', function(){ setShot(''); });
+  if(detailsBox){
+    detailsBox.addEventListener('paste', function(e){
+      var items = e.clipboardData && e.clipboardData.items ? Array.prototype.slice.call(e.clipboardData.items) : [];
+      var imgItem = items.find(function(it){ return it.type && it.type.indexOf('image/') === 0; });
+      if(!imgItem) return;
+      var file = imgItem.getAsFile();
+      if(!file) return;
+      e.preventDefault();
+      statusEl.textContent = 'Attaching pasted screenshot...';
+      compressShot(file, function(url){ setShot(url); statusEl.textContent = 'Screenshot attached.'; });
+    });
+  }
 
   function getPickedReasons(){
     var picked = [];
@@ -296,6 +391,17 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     }
     if(submitBtn) submitBtn.disabled = true;
     statusEl.textContent = 'Sending...';
+    var payload = {
+      id: makeFeedbackId(),
+      category: inferCategory(picked),
+      site_label: 'Uninstall page',
+      version: '',
+      name: 'Uninstall feedback',
+      text: body.slice(0, 2000),
+      status: 'new',
+      reply: null
+    };
+    if(attachedShot) payload.screenshot = attachedShot;
     fetch(SUPA_URL + '/rest/v1/feedback', {
       method: 'POST',
       headers: {
@@ -303,23 +409,15 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify({
-        id: makeFeedbackId(),
-        category: inferCategory(picked),
-        site_label: 'Uninstall page',
-        version: '',
-        name: 'Uninstall feedback',
-        text: body.slice(0, 2000),
-        status: 'new',
-        reply: null
-      })
+      body: JSON.stringify(payload)
     }).then(function(resp){
       if(!resp.ok) throw new Error('HTTP ' + resp.status);
       document.querySelectorAll('input[name="reason"]:checked').forEach(function(cb){ cb.checked = false; });
       detailsBox.value = '';
-      statusEl.textContent = 'Thank you! Your feedback has been sent.';
+      setShot('');
+      statusEl.textContent = 'Thank you! Sent directly to the Easy Feed feedback inbox.';
     }).catch(function(){
-      statusEl.textContent = 'Could not send right now — click Copy and email easynav.labs@gmail.com.';
+      statusEl.textContent = 'Could not send right now — please try again in a moment or click Copy.';
     }).finally(function(){
       if(submitBtn) submitBtn.disabled = false;
     });
