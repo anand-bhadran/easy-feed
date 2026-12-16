@@ -699,17 +699,21 @@
       pendingBox.appendChild(div);
     }
 
+    const guestBrowserLabel = (b) =>
+      b === 'chrome' ? 'Chrome User' : b === 'firefox' ? 'Firefox User' : b === 'edge' ? 'Edge User' : 'Visitor';
+
     const guestsBox = $('us-guests');
-    guestsBox.innerHTML = guests.length ? '' : '<p class="muted">No active guest browsers in the last 30 days.</p>';
+    guestsBox.innerHTML = guests.length ? '' : '<p class="muted">No active guest users in the last 30 days.</p>';
     guests.forEach((g, idx) => {
       const div = document.createElement('div');
       div.className = 'item';
+      const guestBrowser = getInstallBrowser(g);
       const guestCity = getInstallCity(g);
       div.innerHTML = `
-        <div class="avatar guest-avatar">${browserAvatarSvg(getInstallBrowser(g))}</div>
+        <div class="avatar guest-avatar">${browserAvatarSvg(guestBrowser)}</div>
         <div class="item-body">
           <div class="item-title">
-            <span>Browser install #${idx + 1}</span>
+            <span>${esc(guestBrowserLabel(guestBrowser))} #${idx + 1}</span>
             <span class="chip">Guest</span>
           </div>
           <div class="muted">${esc(g.version || '')}${guestCity ? ` · ${esc(guestCity)}` : ''} · last active ${day(g.updated_at)}</div>
