@@ -155,6 +155,19 @@ html[data-theme="dark"] .demo-shell.is-calm{border-color:rgba(155,140,255,.28);b
 .demo-mini-sw.is-current{transform:scale(1.08);cursor:pointer;border:0;padding:0}
 .demo-site-x{font-size:11px;color:var(--muted);opacity:.5;line-height:1}
 .demo-site-sep{height:1px;background:var(--demo-menu-sep);margin:3px 0}
+.demo-global-btn{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
+.demo-global-chev{color:var(--muted);transition:transform .22s ease;flex:none}
+.demo-global-card.is-open .demo-global-chev{transform:rotate(90deg)}
+.demo-global-body{max-height:0;opacity:0;overflow:hidden;display:flex;flex-direction:column;gap:5px;transition:max-height .26s ease,opacity .22s ease,margin-top .22s ease;margin-top:0}
+.demo-global-card.is-open .demo-global-body{max-height:112px;opacity:1;margin-top:4px}
+.demo-vis-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.demo-vis-lbl{font-size:9.8px;font-weight:700;color:var(--muted)}
+.demo-vis-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--demo-menu-bg);border:1px solid var(--demo-menu-border);border-radius:7px;padding:2px}
+.demo-vis-seg span{font-size:9px;font-weight:700;padding:2px 4px;border-radius:5px;color:var(--muted);text-align:center}
+.demo-vis-seg span.is-active{background:#7c3aed;color:#fff}
+.demo-pref-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.3px;font-weight:600;color:var(--text)}
+.demo-pref-left{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.demo-pref-left svg{color:var(--muted);flex:none}
 .demo-glare-target{position:relative}
 .demo-shell:not(.is-calm) .demo-glare-target::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.08) 44%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.07) 56%,transparent 72%);transform:translateX(-135%);animation:demoClutterGlare 2.7s ease-in-out infinite}
 .demo-shell.is-calm .demo-glare-target::after{animation:none;opacity:0;display:none}
@@ -464,13 +477,33 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
               </span>
             </div>
           </div>
-          <div class="demo-menu-card">
-            <div class="demo-menu-card-hd">
+          <div class="demo-menu-card demo-global-card" id="demoGlobalCard">
+            <button type="button" class="demo-global-btn" id="demoGlobalToggle" aria-expanded="false">
               <span class="demo-menu-card-title">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#12b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.03 1.44 1.13H21a2 2 0 1 1 0 4h-.09c-.65.1-1.18.53-1.51 1.17z"/></svg>
                 Global Preferences
               </span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              <svg class="demo-global-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="demo-global-body">
+              <div class="demo-vis-row">
+                <span class="demo-vis-lbl">Visibility</span>
+                <div class="demo-vis-seg">
+                  <span>0%</span><span class="is-active">10%</span><span>20%</span><span>30%</span>
+                </div>
+              </div>
+              <div class="demo-pref-row">
+                <span class="demo-pref-left"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Images</span>
+                <span class="demo-mini-sw is-on"></span>
+              </div>
+              <div class="demo-pref-row">
+                <span class="demo-pref-left"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Videos</span>
+                <span class="demo-mini-sw is-on"></span>
+              </div>
+              <div class="demo-pref-row">
+                <span class="demo-pref-left"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/></svg>Sidebars</span>
+                <span class="demo-mini-sw is-on"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -817,6 +850,8 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
   var btn = document.getElementById('demoToggle');
   var menu = document.getElementById('demoMenu');
   var menuSwitch = document.getElementById('demoMenuCurrentSw');
+  var globalCard = document.getElementById('demoGlobalCard');
+  var globalToggle = document.getElementById('demoGlobalToggle');
   var cursor = document.getElementById('demoCursor');
   var iconOn = document.getElementById('demoIconOn');
   var iconOff = document.getElementById('demoIconOff');
@@ -844,6 +879,13 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
     if(!menu) return;
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if(!open) setGlobalOpen(false);
+  }
+
+  function setGlobalOpen(open){
+    if(!globalCard || !globalToggle) return;
+    globalCard.classList.toggle('is-open', open);
+    globalToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function setCalmMode(calm){
@@ -881,6 +923,7 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
   function runDemoCycle(){
     if(autoPaused || reduce || !shell) return;
     clearDemoTimers();
+    setGlobalOpen(false);
     setMenuOpen(false);
     setCalmMode(false);
     moveCursorTo(btn);
@@ -889,66 +932,77 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
       if(autoPaused) return;
       pulseClick();
       setMenuOpen(true);
-    }, 2200));
+    }, 2100));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(menuSwitch || btn);
-    }, 3050));
+    }, 2900));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       pulseClick();
       setCalmMode(true);
-    }, 3850));
+    }, 3650));
+
+    timers.push(setTimeout(function(){
+      if(autoPaused) return;
+      moveCursorTo(globalToggle || menuSwitch || btn);
+    }, 4450));
+
+    timers.push(setTimeout(function(){
+      if(autoPaused) return;
+      pulseClick();
+      setGlobalOpen(true);
+    }, 5250));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       setMenuOpen(false);
-    }, 4650));
+    }, 6950));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(eyeBtn);
-    }, 5450));
+    }, 7650));
 
     timers.push(setTimeout(function(){
       if(autoPaused || !media) return;
       pulseClick();
       media.classList.add('is-revealed');
       scheduleVideoPlay(true);
-    }, 6350));
+    }, 8500));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(btn);
-    }, 8600));
+    }, 10700));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       pulseClick();
       setMenuOpen(true);
-    }, 9450));
+    }, 11550));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       moveCursorTo(menuSwitch || btn);
-    }, 10250));
+    }, 12350));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       pulseClick();
       setCalmMode(false);
-    }, 11050));
+    }, 13100));
 
     timers.push(setTimeout(function(){
       if(autoPaused) return;
       setMenuOpen(false);
-    }, 11850));
+    }, 13900));
 
     timers.push(setTimeout(function(){
       if(!autoPaused) runDemoCycle();
-    }, 14100));
+    }, 16000));
   }
 
   function scheduleResume(){
@@ -995,6 +1049,13 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
         e.stopPropagation();
         pauseAutoDemo();
         setCalmMode(!shell.classList.contains('is-calm'));
+      });
+    }
+    if(globalToggle && globalCard){
+      globalToggle.addEventListener('click', function(e){
+        e.stopPropagation();
+        pauseAutoDemo();
+        setGlobalOpen(!globalCard.classList.contains('is-open'));
       });
     }
     shell.addEventListener('pointerdown', pauseAutoDemo);
