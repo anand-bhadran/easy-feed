@@ -332,11 +332,23 @@
     for (const r of filtered) {
       const div = document.createElement('div');
       div.className = 'item';
+      const authorProfile = r.user_id ? profiles.find((p) => p.id === r.user_id) : null;
+      const authorInstall = r.user_id ? installStats.find((s) => s.user_id === r.user_id && s.city) : null;
+      const displayName =
+        r.name ||
+        (authorProfile ? fullName(authorProfile) || authorProfile.email : '') ||
+        'Anonymous';
+      const cityLabel =
+        r.city ||
+        (authorProfile && authorProfile.city) ||
+        (authorInstall && authorInstall.city) ||
+        '';
       const metaBits = [
         r.category || 'other',
         r.site_label || null,
         r.version ? `v${r.version}` : null,
-        r.name || 'Anonymous',
+        displayName,
+        cityLabel || null,
         day(r.created_at)
       ].filter(Boolean);
       const validShot =
@@ -345,10 +357,10 @@
           : '';
 
       div.innerHTML = `
-        <div class="avatar">${esc((r.name || 'A').charAt(0).toUpperCase())}</div>
+        <div class="avatar">${esc((displayName || 'A').charAt(0).toUpperCase())}</div>
         <div class="item-body">
           <div class="item-title">
-            <span>${esc(r.name || 'Anonymous')}</span>
+            <span>${esc(displayName)}</span>
             <span class="chip">${esc(r.category || 'other')}</span>
             ${r.site_label ? `<span class="chip">${esc(r.site_label)}</span>` : ''}
           </div>
