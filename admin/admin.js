@@ -24,7 +24,6 @@
   let fbFilter = 'new';
   let usersFilter = 'guests';
   let statsSpan = 1;
-  let statsMetric = 'all';
   let statsUserId = null;
 
   let toastTimer = null;
@@ -789,13 +788,6 @@
       drawStats();
     };
   });
-  document.querySelectorAll('#statsMetric button').forEach((b) => {
-    b.onclick = () => {
-      statsMetric = b.dataset.k;
-      document.querySelectorAll('#statsMetric button').forEach((x) => x.classList.toggle('on', x === b));
-      drawStats();
-    };
-  });
   $('statsResetUserBtn').onclick = () => {
     statsUserId = null;
     drawStats();
@@ -852,13 +844,9 @@
       : 'Stats for everyone';
     $('statsResetUserBtn').hidden = !targetUser;
 
-    const baseList = targetUser
+    const list = targetUser
       ? installStats.filter((s) => s.user_id === targetUser.id)
       : installStats;
-    const segList =
-      statsMetric === 'all'
-        ? baseList
-        : baseList.filter((s) => getInstallSegment(s) === statsMetric);
 
     const now = new Date();
     const barCount = statsSpan === 1 ? 3 : statsSpan;
@@ -871,14 +859,10 @@
     });
 
     const spanKeys = months.slice(-statsSpan).map((m) => m.key);
-    const activeRows = segList.filter((s) => spanKeys.some((k) => isInstallActiveInMonth(s, k)));
+    const activeRows = list.filter((s) => spanKeys.some((k) => isInstallActiveInMonth(s, k)));
 
-    const countMonthInstalls = (key, seg) =>
-      baseList.filter(
-        (s) =>
-          isInstallActiveInMonth(s, key) &&
-          (seg === 'all' || getInstallSegment(s) === seg)
-      ).length;
+    const countMonthInstalls = (key) =>
+      list.filter((s) => isInstallActiveInMonth(s, key)).length;
 
     const siteCounts = new Map();
     const browserCounts = new Map();
@@ -917,27 +901,25 @@
       }
     }
 
-    if (statsMetric !== 'guest') {
-      const coveredUserIds = new Set(activeRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
-      const profileScope = targetUser ? [targetUser] : profiles;
-      for (const p of profileScope) {
-        const seenMonth = p && p.seen_at ? String(p.seen_at).slice(0, 7) : '';
-        if (p && p.city && !coveredUserIds.has(p.id) && (!seenMonth || spanKeys.includes(seenMonth))) {
-          cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
-        }
+    const coveredUserIds = new Set(activeRows.filter((s) => s.city && s.user_id).map((s) => s.user_id));
+    const profileScope = targetUser ? [targetUser] : profiles;
+    for (const p of profileScope) {
+      const seenMonth = p && p.seen_at ? String(p.seen_at).slice(0, 7) : '';
+      if (p && p.city && !coveredUserIds.has(p.id) && (!seenMonth || spanKeys.includes(seenMonth))) {
+        cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
       }
     }
 
     $('statsKpis').innerHTML = [
       [activeRows.length, 'Active installs'],
-      [segList.length, 'Total installs'],
+      [list.length, 'Total installs'],
       [siteCounts.size, 'Sites enabled'],
       [cityCounts.size, 'Locations']
     ]
       .map(([v, lbl]) => `<div class="kpi-card"><b>${v.toLocaleString()}</b><small>${lbl}</small></div>`)
       .join('');
 
-    const vals = months.map((m) => countMonthInstalls(m.key, statsMetric));
+    const vals = months.map((m) => countMonthInstalls(m.key));
     const maxVal = Math.max(1, ...vals);
 
     $('statsChart').innerHTML = months

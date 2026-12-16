@@ -458,36 +458,6 @@ button:disabled {
   box-shadow: 0 0 0 1px rgba(108, 92, 231, 0.28);
 }
 
-.chart-switch.chart-subswitch {
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  gap: 6px;
-  margin: -2px 0 8px;
-}
-
-.chart-switch.chart-subswitch button {
-  flex: 0 0 auto;
-  min-height: 27px;
-  padding: 3px 11px;
-  font-size: 0.77rem;
-  font-weight: 600;
-  border: 1px solid transparent;
-  color: var(--muted);
-}
-
-.chart-switch.chart-subswitch button:hover {
-  color: var(--ink);
-  background: var(--btn);
-}
-
-.chart-switch.chart-subswitch button.on {
-  background: var(--btn);
-  color: var(--ink);
-  border-color: var(--btn-edge);
-  box-shadow: none;
-}
-
 .chart-switch button:focus {
   outline: none;
 }
