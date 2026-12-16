@@ -155,7 +155,41 @@
       });
     }
 
-    return { isConfigured, getSession, sendCode, verifyCode, signOut, rpc, rest };
+    function getGoogleAuthUrl(redirectTo) {
+      if (!isConfigured()) throw new Error('Supabase is not configured in admin/config.js');
+      return `${baseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}&prompt=select_account`;
+    }
+
+    async function completeOAuthFromUrl() {
+      const hash = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+      const query = window.location.search ? window.location.search.replace(/^\?/, '') : '';
+      if (!hash && !query) return null;
+      const hp = new URLSearchParams(hash);
+      const qp = new URLSearchParams(query);
+      const errMsg = hp.get('error_description') || qp.get('error_description') || hp.get('error') || qp.get('error');
+      const accessToken = hp.get('access_token');
+      if (errMsg || accessToken) {
+        try {
+          history.replaceState(null, '', window.location.pathname);
+        } catch (_err) {
+          // Ignore URL cleanup errors
+        }
+      }
+      if (errMsg) throw new Error(errMsg);
+      if (!accessToken) return null;
+      const user = await request('/auth/v1/user', { token: accessToken });
+      const session = normalizeSession({
+        access_token: accessToken,
+        refresh_token: hp.get('refresh_token') || '',
+        expires_in: Number(hp.get('expires_in')) || 3600,
+        user
+      });
+      if (!session) throw new Error('Could not complete Google sign-in.');
+      writeStored(session);
+      return session;
+    }
+
+    return { isConfigured, getSession, sendCode, verifyCode, getGoogleAuthUrl, completeOAuthFromUrl, signOut, rpc, rest };
   }
 
   globalScope.EASYFEED_ADMIN_SUPA = { createAdminSupa };

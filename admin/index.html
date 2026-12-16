@@ -37,8 +37,18 @@
       <section id="loginCard" class="card signin-box">
         <h2>Admin sign in</h2>
         <p class="muted">
-          Only admin accounts can sign in here. Enter your email to receive a 6-digit login code.
+          Only admin accounts can sign in here. Use Google or an email login code.
         </p>
+        <button type="button" id="loginGoogleBtn" class="google-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.68-3.76H1.39v3.09A11.99 11.99 0 0 0 12 24Z"/>
+            <path fill="#FBBC05" d="M5.38 14.33a7.2 7.2 0 0 1 0-4.66V6.58H1.39a12 12 0 0 0 0 10.84l3.99-3.09Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A11.99 11.99 0 0 0 1.39 6.58l3.99 3.09A7.15 7.15 0 0 1 12 4.75Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <div class="auth-or"><span>or use email code</span></div>
         <div class="row" style="margin-top: 10px">
           <input type="email" id="loginEmail" placeholder="admin@example.com" autocomplete="email" />
           <button type="button" id="loginSendBtn" class="primary" style="flex: 0 0 auto">

@@ -61,6 +61,17 @@
 
   // ── Auth ──
   let pendingLoginEmail = '';
+  if ($('loginGoogleBtn')) {
+    $('loginGoogleBtn').onclick = () => {
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        window.location.href = supa.getGoogleAuthUrl(redirectTo);
+      } catch (err) {
+        $('loginMsg').textContent = err.message || 'Could not start Google sign-in.';
+      }
+    };
+  }
+
   $('loginSendBtn').onclick = async () => {
     const email = $('loginEmail').value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -601,6 +612,12 @@
       $('setupCard').hidden = false;
       $('loginCard').hidden = true;
       return;
+    }
+
+    try {
+      await supa.completeOAuthFromUrl();
+    } catch (err) {
+      $('loginMsg').textContent = err.message || 'Google sign-in failed.';
     }
 
     session = await supa.getSession();
