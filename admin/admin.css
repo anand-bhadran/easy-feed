@@ -1,34 +1,34 @@
-/* Easy Feed Admin — modeled after Easy Nav Admin with Easy Feed green palette */
+/* Easy Feed Admin — modeled after Easy Nav Admin & Admin logo (#6c5ce7 / #8b7ff0) */
 :root {
   color-scheme: light;
-  --bg: #d8dcd9;
-  --surface: #e4e7e4;
-  --field: #f5f6f4;
-  --btn: #eceee9;
-  --btn-edge: #bcc2bc;
+  --bg: #d8d6d0;
+  --surface: #dfddd8;
+  --field: #f1f0ec;
+  --btn: #ebeae6;
+  --btn-edge: #b9b6ae;
   --ink: #1b1b18;
-  --muted: #555752;
-  --primary: #0f766e;
-  --primary-dark: #0a5852;
-  --primary-soft: #d9eeeb;
+  --muted: #55534b;
+  --primary: #6c5ce7;
+  --primary-dark: #4b3fa8;
+  --primary-soft: #ece8f8;
   --danger: #c0392b;
-  --line: #cfd4ce;
+  --line: #ccc9c1;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15181a;
-  --surface: #1e2225;
-  --field: #262b2f;
-  --btn: #272c30;
-  --btn-edge: #3e454c;
+  --bg: #17181c;
+  --surface: #1f2025;
+  --field: #292b31;
+  --btn: #2a2c31;
+  --btn-edge: #43464e;
   --ink: #f1efe9;
-  --muted: #a6adb6;
-  --primary: #14b8a6;
-  --primary-dark: #5eead4;
-  --primary-soft: #1f3937;
+  --muted: #b0ada4;
+  --primary: #8b7ff0;
+  --primary-dark: #c0b9fb;
+  --primary-soft: #2f2b45;
   --danger: #ff8a7a;
-  --line: #363d44;
+  --line: #3b3e45;
 }
 
 * {
@@ -376,7 +376,7 @@ button:disabled {
 .chart-switch button.on {
   background: var(--primary-soft);
   color: var(--primary-dark);
-  box-shadow: 0 0 0 1px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 0 0 1px rgba(108, 92, 231, 0.28);
 }
 
 .chart-switch button:focus {

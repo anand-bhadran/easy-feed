@@ -89,7 +89,7 @@
       await supa.sendCode(email);
       pendingLoginEmail = email;
       $('loginCodeRow').hidden = false;
-      $('loginMsg').textContent = `6-digit code sent to ${email}.`;
+      $('loginMsg').textContent = `Code sent to ${email}. Check your inbox.`;
       $('loginCode').focus();
     } catch (err) {
       $('loginMsg').textContent = err.message || 'Could not send code.';
