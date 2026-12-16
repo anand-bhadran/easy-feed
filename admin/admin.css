@@ -864,6 +864,9 @@ button:disabled {
   margin-top: 8px;
   padding: 12px 14px;
   border-radius: 14px;
+  border: 1.5px solid var(--btn-edge);
+  background: var(--field);
+  font-size: 0.85rem;
 }
 
 /* SQL Editor */
@@ -948,9 +951,67 @@ button:disabled {
 .sql-table tr:last-child td {
   border-bottom: 0;
 }
+
+.sql-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sql-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
   border: 1.5px solid var(--btn-edge);
-  background: var(--field);
-  font-size: 0.85rem;
+  background: var(--btn);
+}
+
+.sql-recent-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sql-recent-text:hover {
+  color: var(--primary-dark);
+}
+
+.sql-rerun-btn {
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.sql-del-btn {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sql-del-btn:hover {
+  color: var(--danger);
 }
 
 /* Popups & Toast */

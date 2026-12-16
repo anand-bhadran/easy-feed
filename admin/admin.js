@@ -1025,32 +1025,67 @@
   }
 
   // ── SQL Editor (Read-only) ──
-  const SQL_RPC_SETUP = `create or replace function public.admin_run_sql(p_sql text) returns jsonb
-  language plpgsql stable security definer set search_path = public as $$
-declare
-  cleaned text := regexp_replace(trim(coalesce(p_sql, '')), ';+\\s*$', '');
-  rows_json jsonb;
-begin
-  if not public.is_admin() then
-    raise exception 'Admin access required';
-  end if;
-  if cleaned = '' then
-    return jsonb_build_object('ok', true, 'rows', '[]'::jsonb, 'rowCount', 0);
-  end if;
-  if cleaned ~ '(--|/\\*|;)' then
-    raise exception 'Only a single clean SELECT query is allowed';
-  end if;
-  if cleaned !~* '^(select|with)\\m' then
-    raise exception 'Read-only editor: only SELECT or WITH queries are allowed';
-  end if;
-  if cleaned ~* '\\m(insert|update|delete|drop|truncate|alter|create|grant|revoke|replace|copy|call|do|execute|vacuum|lock|set|reset|into)\\m' then
-    raise exception 'Blocked risky keyword in read-only SQL editor';
-  end if;
-  execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from (%s) t', cleaned) into rows_json;
-  return jsonb_build_object('ok', true, 'rows', coalesce(rows_json, '[]'::jsonb), 'rowCount', jsonb_array_length(coalesce(rows_json, '[]'::jsonb)));
-end $$;
-revoke all on function public.admin_run_sql(text) from public, anon;
-grant execute on function public.admin_run_sql(text) to authenticated;`;
+  const SQL_HISTORY_KEY = 'easyfeed:adminSqlHistory';
+
+  function loadSqlHistory() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SQL_HISTORY_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string' && x.trim()) : [];
+    } catch (_err) {
+      return [];
+    }
+  }
+
+  function saveSqlHistory(list) {
+    try {
+      localStorage.setItem(SQL_HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+    } catch (_err) {
+      // Ignore
+    }
+  }
+
+  function addSqlToHistory(sqlText) {
+    const clean = String(sqlText || '').trim();
+    if (!clean) return;
+    const next = [clean, ...loadSqlHistory().filter((q) => q !== clean)].slice(0, 10);
+    saveSqlHistory(next);
+    renderSqlHistory();
+  }
+
+  function renderSqlHistory() {
+    const wrap = $('sqlRecentWrap');
+    const listEl = $('sqlRecentList');
+    if (!wrap || !listEl) return;
+    const items = loadSqlHistory();
+    wrap.hidden = items.length === 0;
+    listEl.innerHTML = '';
+    for (const q of items) {
+      const row = document.createElement('div');
+      row.className = 'sql-recent-row';
+      row.innerHTML = `
+        <button type="button" class="sql-recent-text" title="${esc(q)}">${esc(q.replace(/\s+/g, ' '))}</button>
+        <button type="button" class="sql-rerun-btn">Rerun</button>
+        <button type="button" class="sql-del-btn" aria-label="Remove query" title="Remove">×</button>
+      `;
+      row.querySelector('.sql-recent-text').onclick = () => {
+        if ($('sqlInput')) {
+          $('sqlInput').value = q;
+          $('sqlInput').focus();
+        }
+      };
+      row.querySelector('.sql-rerun-btn').onclick = () => {
+        if ($('sqlInput')) {
+          $('sqlInput').value = q;
+        }
+        runSqlQuery();
+      };
+      row.querySelector('.sql-del-btn').onclick = () => {
+        saveSqlHistory(loadSqlHistory().filter((item) => item !== q));
+        renderSqlHistory();
+      };
+      listEl.appendChild(row);
+    }
+  }
 
   function validateReadOnlySql(raw) {
     const cleaned = String(raw || '').trim().replace(/;+\s*$/, '');
@@ -1076,29 +1111,25 @@ grant execute on function public.admin_run_sql(text) to authenticated;`;
     });
   }
 
-  if ($('sqlCopyBtn') && $('sqlInput')) {
-    $('sqlCopyBtn').onclick = async () => {
-      const text = $('sqlInput').value.trim();
-      if (!text) return toast('Enter SQL first', true);
-      try {
-        await navigator.clipboard.writeText(text);
-        toast('SQL copied ✓');
-      } catch (_err) {
-        toast('Copy failed', true);
+  if ($('sqlSaveBtn') && $('sqlInput')) {
+    $('sqlSaveBtn').onclick = () => {
+      const check = validateReadOnlySql($('sqlInput').value);
+      if (!check.ok) {
+        if ($('sqlStatus')) $('sqlStatus').textContent = check.error;
+        return;
       }
+      addSqlToHistory(check.cleaned.endsWith(';') ? check.cleaned : `${check.cleaned};`);
+      toast('Query saved ✓');
     };
   }
 
-  if ($('sqlSetupCopyBtn')) {
-    $('sqlSetupCopyBtn').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(SQL_RPC_SETUP);
-        toast('Setup SQL copied — paste & run in Supabase ↗');
-      } catch (_err) {
-        toast('Copy failed', true);
-      }
+  if ($('sqlClearHistoryBtn')) {
+    $('sqlClearHistoryBtn').onclick = () => {
+      saveSqlHistory([]);
+      renderSqlHistory();
     };
   }
+  renderSqlHistory();
 
   function renderSqlTable(rows) {
     const out = $('sqlOutput');
@@ -1138,7 +1169,7 @@ grant execute on function public.admin_run_sql(text) to authenticated;`;
     if ($('sqlOutput')) $('sqlOutput').hidden = true;
     try {
       const res = await supa.rpc('admin_run_sql', { p_sql: check.cleaned });
-      if ($('sqlSetupCopyBtn')) $('sqlSetupCopyBtn').classList.add('hidden');
+      addSqlToHistory(check.cleaned.endsWith(';') ? check.cleaned : `${check.cleaned};`);
       const rows = res && Array.isArray(res.rows) ? res.rows : [];
       if (rows.length > 0) {
         renderSqlTable(rows);
@@ -1149,8 +1180,7 @@ grant execute on function public.admin_run_sql(text) to authenticated;`;
     } catch (err) {
       const msg = String((err && err.message) || 'Query failed.');
       if (/admin_run_sql|function/i.test(msg)) {
-        if ($('sqlSetupCopyBtn')) $('sqlSetupCopyBtn').classList.remove('hidden');
-        $('sqlStatus').textContent = 'One-time setup needed: click "Copy RPC setup SQL", run it once in Supabase ↗, then run queries directly here.';
+        $('sqlStatus').textContent = 'Run supabase/02_inbox_and_stats.sql once in Supabase ↗ to enable in-page SELECT queries.';
       } else {
         $('sqlStatus').textContent = msg;
       }

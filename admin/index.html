@@ -280,11 +280,17 @@
           <textarea id="sqlInput" class="sql-editor-box" rows="6" spellcheck="false" placeholder="select * from public.profiles order by seen_at desc limit 20;"></textarea>
           <div class="sql-actions">
             <button type="button" id="sqlRunBtn" class="primary">Run query</button>
-            <button type="button" id="sqlCopyBtn">Copy SQL</button>
-            <button type="button" id="sqlSetupCopyBtn" class="link hidden">Copy RPC setup SQL</button>
+            <button type="button" id="sqlSaveBtn">Save query</button>
           </div>
           <p id="sqlStatus" class="muted"></p>
           <div id="sqlOutput" class="sql-output" hidden></div>
+          <div id="sqlRecentWrap" class="sql-recent-wrap" hidden>
+            <div class="stats-head stats-subhead">
+              <strong>Recent queries</strong>
+              <button type="button" id="sqlClearHistoryBtn" class="link">Clear</button>
+            </div>
+            <div id="sqlRecentList" class="sql-recent-list"></div>
+          </div>
         </section>
       </div>
     </main>
