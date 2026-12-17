@@ -1,14 +1,12 @@
 /**
  * Shared popup contact form modal for Easy Feed website pages.
- * Saves messages directly to Easy Feed's Supabase feedback inbox, and optionally
- * forwards an email to Gmail if GMAIL_APPS_SCRIPT_URL is configured.
+ * Saves messages directly to Easy Feed's Supabase feedback inbox.
  */
 (function initEasyFeedContactModal() {
   'use strict';
 
   var SUPA_URL = 'https://bgdgtlwahrlemkofesjt.supabase.co';
   var SUPA_KEY = 'sb_publishable_Sxrd3iZdxxGmxunWfGABWQ_zzXGRfyY';
-  var GMAIL_APPS_SCRIPT_URL = '';
   var STYLE_ID = 'efContactModalStyles';
   var MODAL_ID = 'efContactModal';
 
@@ -158,41 +156,21 @@
         reply: null
       };
 
-      var tasks = [
-        fetchWithTimeout(
-          SUPA_URL + '/rest/v1/feedback',
-          {
-            method: 'POST',
-            headers: {
-              apikey: SUPA_KEY,
-              'Content-Type': 'application/json',
-              Prefer: 'return=minimal'
-            },
-            body: JSON.stringify(payload)
+      fetchWithTimeout(
+        SUPA_URL + '/rest/v1/feedback',
+        {
+          method: 'POST',
+          headers: {
+            apikey: SUPA_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
           },
-          10000
-        ).then(function (resp) {
+          body: JSON.stringify(payload)
+        },
+        10000
+      )
+        .then(function (resp) {
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        })
-      ];
-
-      if (GMAIL_APPS_SCRIPT_URL) {
-        tasks.push(
-          fetchWithTimeout(
-            GMAIL_APPS_SCRIPT_URL,
-            {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-              body: JSON.stringify({ name: nameVal, email: emailVal, message: msgVal })
-            },
-            10000
-          ).catch(function () {})
-        );
-      }
-
-      Promise.all(tasks)
-        .then(function () {
           form.reset();
           statusEl.className = 'ef-modal-status is-ok';
           statusEl.textContent = 'Message sent! Thank you for reaching out.';

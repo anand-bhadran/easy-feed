@@ -165,6 +165,26 @@ a.circle-btn {
   opacity: 1;
 }
 
+.fb-email-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(14, 165, 233, 0.34);
+  color: #0284c7;
+  vertical-align: middle;
+  flex: none;
+}
+
+html[data-theme='dark'] .fb-email-badge {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+}
+
 .fb-shot-btn {
   display: inline-block;
   margin-top: 8px;

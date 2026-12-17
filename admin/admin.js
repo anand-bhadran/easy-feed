@@ -354,12 +354,17 @@
         typeof r.screenshot === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(r.screenshot)
           ? r.screenshot
           : '';
+      const isWebsiteContact = /website contact|contact form/i.test(String(r.site_label || ''));
+      const contactMailBadge = isWebsiteContact
+        ? `<span class="fb-email-badge" title="Sent via website contact form" aria-label="Sent via website contact form"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/></svg></span>`
+        : '';
 
       div.innerHTML = `
         <div class="avatar">${esc((displayName || 'A').charAt(0).toUpperCase())}</div>
         <div class="item-body">
           <div class="item-title">
             <span>${esc(displayName)}</span>
+            ${contactMailBadge}
             <span class="chip">${esc(r.category || 'other')}</span>
             ${r.site_label ? `<span class="chip">${esc(r.site_label)}</span>` : ''}
           </div>
