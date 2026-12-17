@@ -69,12 +69,12 @@
         '</div>' +
         '<form class="ef-modal-form" id="efContactForm">' +
           '<div class="ef-modal-field">' +
-            '<label for="efContactName">Name (optional)</label>' +
-            '<input id="efContactName" name="name" type="text" maxlength="80" placeholder="Your name" autocomplete="name">' +
+            '<label for="efContactName">Name</label>' +
+            '<input id="efContactName" name="name" type="text" required maxlength="80" placeholder="Your name" autocomplete="name">' +
           '</div>' +
           '<div class="ef-modal-field">' +
-            '<label for="efContactEmail">Your email</label>' +
-            '<input id="efContactEmail" name="email" type="email" required maxlength="140" placeholder="you@example.com" autocomplete="email">' +
+            '<label for="efContactEmail">Your email (optional)</label>' +
+            '<input id="efContactEmail" name="email" type="email" maxlength="140" placeholder="you@example.com" autocomplete="email">' +
           '</div>' +
           '<div class="ef-modal-field">' +
             '<label for="efContactMessage">Message</label>' +
@@ -117,9 +117,9 @@
       var nameVal = (nameInput.value || '').trim();
       var emailVal = (emailInput.value || '').trim();
       var msgVal = (msgInput.value || '').trim();
-      if (!emailVal || !msgVal) {
+      if (!nameVal || !msgVal) {
         statusEl.className = 'ef-modal-status is-err';
-        statusEl.textContent = 'Please enter your email and message.';
+        statusEl.textContent = 'Please enter your name and message.';
         return;
       }
 
@@ -127,18 +127,20 @@
       statusEl.className = 'ef-modal-status';
       statusEl.textContent = 'Sending...';
 
+      var payload = {
+        name: nameVal,
+        message: msgVal,
+        _subject: 'Easy Feed Contact'
+      };
+      if (emailVal) payload.email = emailVal;
+
       fetch(ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
-        body: JSON.stringify({
-          name: nameVal || 'Easy Feed visitor',
-          email: emailVal,
-          message: msgVal,
-          _subject: 'Easy Feed Contact'
-        })
+        body: JSON.stringify(payload)
       })
         .then(function (resp) {
           return resp.json().catch(function () { return {}; }).then(function (data) {
