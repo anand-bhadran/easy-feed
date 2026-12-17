@@ -303,11 +303,6 @@ html[data-theme="dark"] .install-box{background:linear-gradient(135deg,#1d1a2c,#
 .install-copy{max-width:34rem;display:flex;flex-direction:column;gap:8px}
 .install-copy h3{font-size:1.55rem}
 .install-copy p{color:var(--muted)}
-.install-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.install-review{font-size:13.5px;color:var(--muted)}
-.install-review a{color:var(--purple);font-weight:700;text-decoration:none}
-.install-review a:hover{text-decoration:underline}
-@media (max-width:760px){.install-actions{align-items:flex-start}}
 
 footer{border-top:1px solid var(--line);background:var(--surface);padding:30px 0;font-size:15px;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
@@ -387,8 +382,8 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
         <h1>Your feed.<br><span class="grad">Your pace.</span></h1>
         <p class="lede">A new way of social browsing. Hide noisy feeds, flashy media, ads, and endless distractions so you can use social platforms with purpose and focus.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#install">Add to Chrome</a>
-          <a class="btn btn-ghost" href="#install">Add to Firefox</a>
+          <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Add to Chrome</a>
+          <a class="btn btn-ghost" href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Add to Firefox</a>
         </div>
         <span class="hero-note"><span class="dot"></span> Works locally on X, LinkedIn, Facebook, Instagram, and custom sites</span>
       </div>
@@ -695,20 +690,17 @@ try{var _t=localStorage.getItem('easyfeed_site_theme');if(_t==='dark'||(!_t&&win
   </div>
 </section>
 
-<section class="band" id="install">
+<section class="band" id="review">
   <div class="wrap">
     <div class="install-box reveal">
       <div class="install-copy">
-        <p class="eyebrow">Get Easy Feed v1.0</p>
-        <h3>Ready for Chrome and Firefox</h3>
-        <p>No account needed for up to 3 sites. Pick your browser below to add Easy Feed to your toolbar.</p>
+        <p class="eyebrow">Share a review</p>
+        <h3>Enjoying a calmer feed?</h3>
+        <p>Leave an honest review on Chrome Web Store or Firefox Add-ons to help others discover a quieter way to browse.</p>
       </div>
-      <div class="install-actions">
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh" target="_blank" rel="noopener">Chrome Web Store</a>
-          <a class="btn btn-ghost" href="https://addons.mozilla.org/firefox/addon/easyfeed/" target="_blank" rel="noopener">Firefox Add-ons</a>
-        </div>
-        <p class="install-review">Using Easy Feed? Leave a review on <a href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh/reviews" target="_blank" rel="noopener">Chrome Web Store</a> · <a href="https://addons.mozilla.org/firefox/addon/easyfeed/reviews/" target="_blank" rel="noopener">Firefox Add-ons</a></p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/mdnfcnpedlcajohddjofleklmnbjgcmh/reviews" target="_blank" rel="noopener">★ Review on Chrome</a>
+        <a class="btn btn-ghost" href="https://addons.mozilla.org/firefox/addon/easyfeed/reviews/" target="_blank" rel="noopener">★ Review on Firefox</a>
       </div>
     </div>
   </div>
