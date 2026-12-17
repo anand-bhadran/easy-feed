@@ -373,7 +373,7 @@
           ${validShot ? `<button type="button" class="fb-shot-btn" data-shot title="View screenshot"><img src="${validShot}" alt="Feedback screenshot" /></button>` : ''}
           ${r.reply ? `<div class="reply-box">↩ Reply: ${esc(r.reply)} · ${day(r.reply_at)}</div>` : ''}
           <div class="item-actions">
-            <button type="button" data-reply>Reply</button>
+            <button type="button" data-reply ${isWebsiteContact ? 'disabled title="Website contact — reply manually by email if provided"' : ''}>Reply</button>
             ${r.status !== 'done' ? '<button type="button" class="primary" data-status="done">Mark done</button>' : ''}
             ${r.status !== 'archive' ? '<button type="button" data-status="archive">Archive</button>' : ''}
             ${r.status !== 'new' ? '<button type="button" data-status="new">Reopen</button>' : ''}
@@ -390,22 +390,25 @@
         };
       }
 
-      div.querySelector('[data-reply]').onclick = async () => {
-        const reply = prompt('Reply (user sees this in the extension Feedback tab):', r.reply || '');
-        if (reply === null) return;
-        const text = reply.trim().slice(0, 500);
-        try {
-          await supa.rest('feedback', {
-            method: 'PATCH',
-            query: `id=eq.${encodeURIComponent(r.id)}`,
-            body: { reply: text || null, reply_at: text ? new Date().toISOString() : null }
-          });
-          toast(text ? 'Reply saved ✓' : 'Reply removed');
-          await loadAll();
-        } catch (err) {
-          toast(err.message, true);
-        }
-      };
+      const replyBtn = div.querySelector('[data-reply]');
+      if (replyBtn && !isWebsiteContact) {
+        replyBtn.onclick = async () => {
+          const reply = prompt('Reply (user sees this in the extension Feedback tab):', r.reply || '');
+          if (reply === null) return;
+          const text = reply.trim().slice(0, 500);
+          try {
+            await supa.rest('feedback', {
+              method: 'PATCH',
+              query: `id=eq.${encodeURIComponent(r.id)}`,
+              body: { reply: text || null, reply_at: text ? new Date().toISOString() : null }
+            });
+            toast(text ? 'Reply saved ✓' : 'Reply removed');
+            await loadAll();
+          } catch (err) {
+            toast(err.message, true);
+          }
+        };
+      }
 
       div.querySelectorAll('[data-status]').forEach((btn) => {
         btn.onclick = async () => {
