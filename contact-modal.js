@@ -1,11 +1,14 @@
 /**
  * Shared popup contact form modal for Easy Feed website pages.
- * Delivers messages to easynav.labs@gmail.com via FormSubmit AJAX.
+ * Saves messages directly to Easy Feed's Supabase feedback inbox, and optionally
+ * forwards an email to Gmail if GMAIL_APPS_SCRIPT_URL is configured.
  */
 (function initEasyFeedContactModal() {
   'use strict';
 
-  var ENDPOINT = 'https://formsubmit.co/ajax/easynav.labs@gmail.com';
+  var SUPA_URL = 'https://bgdgtlwahrlemkofesjt.supabase.co';
+  var SUPA_KEY = 'sb_publishable_Sxrd3iZdxxGmxunWfGABWQ_zzXGRfyY';
+  var GMAIL_APPS_SCRIPT_URL = '';
   var STYLE_ID = 'efContactModalStyles';
   var MODAL_ID = 'efContactModal';
 
@@ -38,6 +41,20 @@
       '.ef-modal-submit:hover:not(:disabled){transform:translateY(-1px)}' +
       '.ef-modal-submit:disabled{opacity:.65;cursor:not-allowed}';
     document.head.appendChild(style);
+  }
+
+  function makeFeedbackId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 10000) : null;
+    var reqOpts = options || {};
+    if (ctrl) reqOpts.signal = ctrl.signal;
+    return fetch(url, reqOpts).finally(function () {
+      if (timer) clearTimeout(timer);
+    });
   }
 
   function buildModal() {
@@ -127,39 +144,70 @@
       statusEl.className = 'ef-modal-status';
       statusEl.textContent = 'Sending...';
 
+      var formattedText = emailVal
+        ? 'From: ' + nameVal + ' (' + emailVal + ')\n\n' + msgVal
+        : msgVal;
       var payload = {
-        name: nameVal,
-        message: msgVal,
-        _subject: 'Easy Feed Contact'
+        id: makeFeedbackId(),
+        category: 'other',
+        site_label: 'Website contact',
+        version: '',
+        name: nameVal.slice(0, 80),
+        text: formattedText.slice(0, 2000),
+        status: 'new',
+        reply: null
       };
-      if (emailVal) payload.email = emailVal;
 
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify(payload)
-      })
-        .then(function (resp) {
-          return resp.json().catch(function () { return {}; }).then(function (data) {
-            if (!resp.ok || data.success === 'false' || data.success === false) {
-              throw new Error(data.message || 'Could not send message.');
-            }
-            form.reset();
-            statusEl.className = 'ef-modal-status is-ok';
-            statusEl.textContent = 'Message sent! Thank you for reaching out.';
-            setTimeout(function () {
-              if (!backdrop.hidden) closeModal();
-              statusEl.textContent = '';
-              statusEl.className = 'ef-modal-status';
-            }, 1800);
-          });
+      var tasks = [
+        fetchWithTimeout(
+          SUPA_URL + '/rest/v1/feedback',
+          {
+            method: 'POST',
+            headers: {
+              apikey: SUPA_KEY,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify(payload)
+          },
+          10000
+        ).then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        })
+      ];
+
+      if (GMAIL_APPS_SCRIPT_URL) {
+        tasks.push(
+          fetchWithTimeout(
+            GMAIL_APPS_SCRIPT_URL,
+            {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: JSON.stringify({ name: nameVal, email: emailVal, message: msgVal })
+            },
+            10000
+          ).catch(function () {})
+        );
+      }
+
+      Promise.all(tasks)
+        .then(function () {
+          form.reset();
+          statusEl.className = 'ef-modal-status is-ok';
+          statusEl.textContent = 'Message sent! Thank you for reaching out.';
+          setTimeout(function () {
+            if (!backdrop.hidden) closeModal();
+            statusEl.textContent = '';
+            statusEl.className = 'ef-modal-status';
+          }, 1800);
         })
         .catch(function (err) {
           statusEl.className = 'ef-modal-status is-err';
-          statusEl.textContent = (err && err.message) || 'Could not send right now. Please try again.';
+          statusEl.textContent =
+            err && err.name === 'AbortError'
+              ? 'Request timed out. Please try again.'
+              : 'Could not send right now. Please try again.';
         })
         .finally(function () {
           submitBtn.disabled = false;
