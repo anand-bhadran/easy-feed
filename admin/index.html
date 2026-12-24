@@ -216,7 +216,14 @@
             </div>
             <button type="button" id="addUserOpen" class="primary add-user">+ Add user</button>
           </div>
-          <p class="muted" id="usersSummary"></p>
+          <div class="us-summary-row">
+            <p class="muted" id="usersSummary"></p>
+            <div class="chart-switch us-time-switch" id="usTimeFilter" role="group" aria-label="Filter users by activity">
+              <button type="button" data-ust="all" class="on">All</button>
+              <button type="button" data-ust="today">Today</button>
+              <button type="button" data-ust="recent">Recent</button>
+            </div>
+          </div>
           <div id="us-guests" class="list"></div>
           <div id="us-active" class="list" hidden></div>
           <div id="us-pending" class="list" hidden></div>
@@ -370,6 +377,16 @@
       </select>
       <label class="field-lbl">Message</label>
       <textarea id="fbAddText" rows="4" maxlength="2000" placeholder="Note..."></textarea>
+      <div class="fb-add-shot-bar">
+        <input type="file" id="fbAddShotInput" accept="image/*" hidden />
+        <button type="button" id="fbAddShotBtn">Attach photo</button>
+        <span class="muted">or paste image (⌘V)</span>
+      </div>
+      <div id="fbAddShotPreview" class="fb-add-shot-preview" hidden>
+        <img id="fbAddShotImg" alt="Attached photo preview" />
+        <span id="fbAddShotMeta" class="muted"></span>
+        <button type="button" id="fbAddShotRemove" class="pop-x" aria-label="Remove photo" title="Remove photo">×</button>
+      </div>
       <div class="row" style="margin-top: 12px">
         <button type="button" id="fbAddSave" class="primary">Save</button>
       </div>

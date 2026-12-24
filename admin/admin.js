@@ -23,6 +23,8 @@
   let installStats = [];
   let fbFilter = 'new';
   let usersFilter = 'guests';
+  let usersTimeFilter = 'all';
+  let fbAddShot = '';
   let statsSpan = 1;
   let statsUserId = null;
 
@@ -444,27 +446,109 @@
     }
   }
 
+  function setFbAddShot(dataUrl) {
+    fbAddShot = dataUrl || '';
+    if (!$('fbAddShotPreview')) return;
+    if (fbAddShot) {
+      $('fbAddShotImg').src = fbAddShot;
+      const kb = Math.max(1, Math.round((fbAddShot.length * 0.75) / 1024));
+      $('fbAddShotMeta').textContent = `Photo attached (${kb} KB)`;
+      $('fbAddShotPreview').hidden = false;
+    } else {
+      $('fbAddShotImg').removeAttribute('src');
+      $('fbAddShotMeta').textContent = '';
+      $('fbAddShotPreview').hidden = true;
+      if ($('fbAddShotInput')) $('fbAddShotInput').value = '';
+    }
+  }
+
+  function compressAdminShot(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('Please select an image file.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read that image.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          const maxDim = 1280;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale));
+          const h = Math.max(1, Math.round((img.height || 1) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL('image/jpeg', 0.78);
+          if (out.length > 240000) out = canvas.toDataURL('image/jpeg', 0.56);
+          if (out.length > 255000) {
+            reject(new Error('Photo is too large — try a smaller image.'));
+            return;
+          }
+          resolve(out);
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   $('fbAddOpen').onclick = () => {
     $('fbAddText').value = '';
+    setFbAddShot('');
     $('fbAddModal').showModal();
   };
   $('fbAddClose').onclick = () => $('fbAddModal').close();
+  if ($('fbAddShotBtn') && $('fbAddShotInput')) {
+    $('fbAddShotBtn').onclick = () => $('fbAddShotInput').click();
+    $('fbAddShotInput').onchange = async () => {
+      const file = $('fbAddShotInput').files && $('fbAddShotInput').files[0];
+      if (!file) return;
+      try {
+        setFbAddShot(await compressAdminShot(file));
+      } catch (err) {
+        toast(err.message, true);
+      }
+    };
+  }
+  if ($('fbAddShotRemove')) {
+    $('fbAddShotRemove').onclick = () => setFbAddShot('');
+  }
+  if ($('fbAddText')) {
+    $('fbAddText').addEventListener('paste', async (e) => {
+      const items = e.clipboardData && e.clipboardData.items ? [...e.clipboardData.items] : [];
+      const imgItem = items.find((it) => it.type && it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const file = imgItem.getAsFile();
+      if (!file) return;
+      e.preventDefault();
+      try {
+        setFbAddShot(await compressAdminShot(file));
+        toast('Photo attached ✓');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
   $('fbAddSave').onclick = async () => {
     const text = $('fbAddText').value.trim();
     if (!text) return toast('Write a message first', true);
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    const body = {
+      id,
+      name: 'Admin',
+      category: $('fbAddCat').value,
+      version: 'admin',
+      text: text.slice(0, 2000),
+      status: 'new'
+    };
+    if (fbAddShot) body.screenshot = fbAddShot;
     try {
-      await supa.rest('feedback', {
-        method: 'POST',
-        body: {
-          id,
-          name: 'Admin',
-          category: $('fbAddCat').value,
-          version: 'admin',
-          text: text.slice(0, 2000),
-          status: 'new'
-        }
-      });
+      await supa.rest('feedback', { method: 'POST', body });
+      setFbAddShot('');
       $('fbAddModal').close();
       toast('Feedback added ✓');
       await loadAll();
@@ -483,6 +567,15 @@
       $('us-guests').hidden = usersFilter !== 'guests';
     };
   });
+  if ($('usTimeFilter')) {
+    $('usTimeFilter').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => {
+        usersTimeFilter = b.dataset.ust || 'all';
+        $('usTimeFilter').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        drawUsers(lastSignedInIds);
+      };
+    });
+  }
 
   function bindSwitch(groupId, onPick) {
     const grp = $(groupId);
@@ -550,7 +643,37 @@
     return html;
   }
 
+  let lastSignedInIds = null;
+
+  function isTodayIso(iso) {
+    if (!iso) return false;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return false;
+    const now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  }
+
+  function isRecentIso(iso) {
+    if (!iso) return false;
+    const ts = new Date(iso).getTime();
+    if (Number.isNaN(ts)) return false;
+    return Date.now() - ts <= 7 * 864e5;
+  }
+
+  function matchesUserTime(iso) {
+    if (usersTimeFilter === 'today') return isTodayIso(iso);
+    if (usersTimeFilter === 'recent') return isRecentIso(iso);
+    return true;
+  }
+
+  function activityPillsHtml(iso) {
+    if (isTodayIso(iso)) return '<span class="chip today">Today</span>';
+    if (isRecentIso(iso)) return '<span class="chip recent">Recent</span>';
+    return '';
+  }
+
   function drawUsers(signedInIds) {
+    lastSignedInIds = signedInIds;
     const unused = [];
     const active = [];
     for (const p of profiles) {
@@ -562,23 +685,25 @@
     }
 
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const guests = installStats.filter(
+    const allGuests = installStats.filter(
       (s) => !s.user_id && /guest/.test(s.version || '') && (s.updated_at || '') >= since
     );
+    const filteredActive = active.filter((p) => matchesUserTime(p.seen_at));
+    const guests = allGuests.filter((g) => matchesUserTime(g.updated_at));
 
     const adminsCount = active.filter((p) => p.role === 'admin').length;
     const signedCount = active.length - adminsCount;
     $('usersSummary').textContent = `${active.length} active user${active.length === 1 ? '' : 's'} · ${adminsCount} admin${adminsCount === 1 ? '' : 's'} · ${signedCount} signed`;
     $('tabUsersCount').textContent = active.length ? String(active.length) : '';
 
-    document.querySelector('#usSubtabs [data-us="active"] span').textContent = active.length ? String(active.length) : '';
+    document.querySelector('#usSubtabs [data-us="active"] span').textContent = filteredActive.length ? String(filteredActive.length) : '';
     const pendingCount = invites.length + unused.length;
     document.querySelector('#usSubtabs [data-us="pending"] span').textContent = pendingCount ? String(pendingCount) : '';
     document.querySelector('#usSubtabs [data-us="guests"] span').textContent = guests.length ? String(guests.length) : '';
 
     const activeBox = $('us-active');
-    activeBox.innerHTML = active.length ? '' : '<p class="muted">No active users yet.</p>';
-    const sorted = [...active].sort((a, b) => (b.id === session.user.id) - (a.id === session.user.id));
+    activeBox.innerHTML = filteredActive.length ? '' : '<p class="muted">No matching active users.</p>';
+    const sorted = [...filteredActive].sort((a, b) => (b.id === session.user.id) - (a.id === session.user.id));
 
     for (const p of sorted) {
       const div = document.createElement('div');
@@ -608,6 +733,7 @@
             ${browserIconsHtml}
             ${p.id === session.user.id ? '<span class="chip you">You</span>' : ''}
             ${p.role === 'admin' ? '<span class="chip admin">Admin</span>' : '<span class="chip">Signed</span>'}
+            ${activityPillsHtml(p.seen_at)}
           </div>
           <div class="muted">${esc(p.email || '')}${cityLabel ? ` · ${esc(cityLabel)}` : ''} · joined ${day(p.created_at)} · last seen ${day(p.seen_at)}${devCount ? ` · ${devCount} browser${devCount === 1 ? '' : 's'}` : ''}</div>
           <div class="item-actions">
@@ -710,7 +836,9 @@
       b === 'chrome' ? 'Chrome User' : b === 'firefox' ? 'Firefox User' : b === 'edge' ? 'Edge User' : 'Visitor';
 
     const guestsBox = $('us-guests');
-    guestsBox.innerHTML = guests.length ? '' : '<p class="muted">No active guest users in the last 30 days.</p>';
+    guestsBox.innerHTML = guests.length
+      ? ''
+      : `<p class="muted">${allGuests.length ? 'No matching guest users.' : 'No active guest users in the last 30 days.'}</p>`;
     guests.forEach((g, idx) => {
       const div = document.createElement('div');
       div.className = 'item';
@@ -722,6 +850,7 @@
           <div class="item-title">
             <span>${esc(guestBrowserLabel(guestBrowser))} #${idx + 1}</span>
             <span class="chip">Guest</span>
+            ${activityPillsHtml(g.updated_at)}
           </div>
           <div class="muted">${esc(g.version || '')}${guestCity ? ` · ${esc(guestCity)}` : ''} · last active ${day(g.updated_at)}</div>
         </div>
